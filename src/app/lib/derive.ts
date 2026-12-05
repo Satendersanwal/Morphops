@@ -47,7 +47,7 @@ export function useData(): DataCtx | null {
       fkey,
       version,
       rows,
-      derive: <T,>(name: string, fn: () => T) => memo(`${name}|${k}`, fn),
+      derive: <T>(name: string, fn: () => T) => memo(`${name}|${k}`, fn),
     };
     // `now` is deliberately captured per data version (it advances with every new minute).
   }, [ds, version, entities]);

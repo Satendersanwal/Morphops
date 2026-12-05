@@ -1,7 +1,28 @@
 /** Widget registry: widget id (from the domain config) → React component. */
 import type { FC } from 'react';
-import { BankHealth, CitySplit, ErrorCodes, FailureRate, KpiFailed, KpiLatency, KpiSuccess, KpiVolume, LiveFeed, MethodMix, TopMerchants, VolumeTrend, type WidgetProps } from './overview.tsx';
-import { FailedTxns, FailureHeatmap, IncidentLog, RelatedEvents, Resolution, RootCause } from './investigate.tsx';
+import {
+  BankHealth,
+  CitySplit,
+  ErrorCodes,
+  FailureRate,
+  KpiFailed,
+  KpiLatency,
+  KpiSuccess,
+  KpiVolume,
+  LiveFeed,
+  MethodMix,
+  TopMerchants,
+  VolumeTrend,
+  type WidgetProps,
+} from './overview.tsx';
+import {
+  FailedTxns,
+  FailureHeatmap,
+  IncidentLog,
+  RelatedEvents,
+  Resolution,
+  RootCause,
+} from './investigate.tsx';
 import { FraudCaseView, FraudQueue, RiskSignals } from './fraud.tsx';
 import { ReconExpected, ReconMismatches, ReconSettled, ReconSummary } from './recon.tsx';
 import { ExecKpis, ExecNarrative } from './exec.tsx';

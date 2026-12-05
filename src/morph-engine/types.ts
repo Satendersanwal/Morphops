@@ -30,7 +30,11 @@ export const EntitySchema = z.object({
   range: z.object({ start: z.number(), end: z.number() }).optional(),
   /** Numeric comparison (amount entities). */
   num: z
-    .object({ op: z.enum(['gt', 'lt', 'between']), value: z.number(), value2: z.number().optional() })
+    .object({
+      op: z.enum(['gt', 'lt', 'between']),
+      value: z.number(),
+      value2: z.number().optional(),
+    })
     .optional(),
 });
 export type Entity = z.infer<typeof EntitySchema>;
@@ -221,7 +225,9 @@ export const LayoutSpecSchema = z
     zones: z.array(ZoneSpecSchema).min(1),
     tray: z.array(z.object({ widgetId: z.string(), hidden: z.boolean(), score: z.number() })),
     filters: z.array(EntitySchema),
-    controls: z.array(z.object({ id: z.string(), label: z.string(), shortcut: z.string().optional() })),
+    controls: z.array(
+      z.object({ id: z.string(), label: z.string(), shortcut: z.string().optional() }),
+    ),
     accessibility: z.object({
       fontScale: z.number().min(0.8).max(2),
       minTarget: z.number().int().min(24).max(64),
@@ -247,7 +253,8 @@ export const LayoutSpecSchema = z
       ...spec.tray.map((t) => t.widgetId),
     ];
     for (const id of all) {
-      if (seen.has(id)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Duplicate widget ${id}` });
+      if (seen.has(id))
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: `Duplicate widget ${id}` });
       seen.add(id);
     }
     if (spec.navigation.mode === 'stepper' && spec.navigation.items.length < 1) {

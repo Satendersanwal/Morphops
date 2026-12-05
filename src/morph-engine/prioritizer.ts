@@ -5,7 +5,14 @@
  *
  * Each factor is kept separately so the "Why this layout?" panel can show the breakdown.
  */
-import type { Entity, IntentDef, PreferenceModel, ScoreBreakdown, Signals, WidgetMeta } from './types.ts';
+import type {
+  Entity,
+  IntentDef,
+  PreferenceModel,
+  ScoreBreakdown,
+  Signals,
+  WidgetMeta,
+} from './types.ts';
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -16,12 +23,17 @@ export function tagOverlap(a: string[], b: string[]): number {
   return hits / Math.min(a.length, b.length);
 }
 
-export function relevanceOf(widget: WidgetMeta, intent: IntentDef, entities: Entity[]): { value: number; reasons: string[] } {
+export function relevanceOf(
+  widget: WidgetMeta,
+  intent: IntentDef,
+  entities: Entity[],
+): { value: number; reasons: string[] } {
   const reasons: string[] = [];
   const explicit = widget.intents[intent.id];
   const byTags = tagOverlap(widget.tags, intent.tags) * 0.8;
   let value = Math.max(explicit ?? 0, byTags);
-  if (explicit !== undefined && explicit >= byTags) reasons.push(`declared ${explicit} for ${intent.label}`);
+  if (explicit !== undefined && explicit >= byTags)
+    reasons.push(`declared ${explicit} for ${intent.label}`);
   else if (byTags > 0) reasons.push(`tag match ${round(byTags)}`);
   const filterTypes = new Set(entities.map((e) => e.type));
   if (widget.filterable.some((t) => filterTypes.has(t)) && value > 0) {
@@ -31,7 +43,10 @@ export function relevanceOf(widget: WidgetMeta, intent: IntentDef, entities: Ent
   return { value: Math.min(1, Math.max(0.02, value)), reasons };
 }
 
-export function urgencyOf(widget: WidgetMeta, signals: Signals): { value: number; reasons: string[] } {
+export function urgencyOf(
+  widget: WidgetMeta,
+  signals: Signals,
+): { value: number; reasons: string[] } {
   const { level, tags } = signals.urgency;
   if (level <= 0 || !widget.tags.some((t) => tags.includes(t))) return { value: 1, reasons: [] };
   const value = 1 + 0.6 * level;
@@ -39,17 +54,28 @@ export function urgencyOf(widget: WidgetMeta, signals: Signals): { value: number
 }
 
 /** Learned preference multiplier, e^(global + per-intent), clamped to [0.25, 3]. */
-export function preferenceOf(widget: WidgetMeta, intentId: string, prefs?: PreferenceModel): { value: number; reasons: string[] } {
+export function preferenceOf(
+  widget: WidgetMeta,
+  intentId: string,
+  prefs?: PreferenceModel,
+): { value: number; reasons: string[] } {
   if (!prefs) return { value: 1, reasons: [] };
   const g = prefs.weights['*']?.[widget.id] ?? 0;
   const i = prefs.weights[intentId]?.[widget.id] ?? 0;
   const logW = Math.max(-1.4, Math.min(1.1, g + i));
   const value = Math.exp(logW);
-  const reasons = Math.abs(logW) > 0.01 ? [`learned ${logW > 0 ? '+' : ''}${round(logW)} → ×${round(value)}`] : [];
+  const reasons =
+    Math.abs(logW) > 0.01
+      ? [`learned ${logW > 0 ? '+' : ''}${round(logW)} → ×${round(value)}`]
+      : [];
   return { value, reasons };
 }
 
-export function deviceFitOf(widget: WidgetMeta, signals: Signals, accessible: boolean): { value: number; reasons: string[] } {
+export function deviceFitOf(
+  widget: WidgetMeta,
+  signals: Signals,
+  accessible: boolean,
+): { value: number; reasons: string[] } {
   let value = 1;
   const reasons: string[] = [];
   const { deviceClass, pointer } = signals.device;

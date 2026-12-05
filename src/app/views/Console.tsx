@@ -55,7 +55,15 @@ function useConsoleEffects() {
         media: { reducedMotion: reduced.matches, highContrast: contrast.matches },
       });
       const changedClass = prevClass !== cls(window.innerWidth) && before.devicePreview === 'auto';
-      if (reason === 'accessibility' || changedClass) morph({ trigger: reason ?? 'device', keepStep: true, label: reason === 'accessibility' ? 'System accessibility preference changed' : `Viewport is now ${cls(window.innerWidth)}` });
+      if (reason === 'accessibility' || changedClass)
+        morph({
+          trigger: reason ?? 'device',
+          keepStep: true,
+          label:
+            reason === 'accessibility'
+              ? 'System accessibility preference changed'
+              : `Viewport is now ${cls(window.innerWidth)}`,
+        });
     };
     // Initial read: compose for the real device without adding a timeline entry.
     store.set({
@@ -91,13 +99,19 @@ function useKeyboard(fraudCases: FraudCase[] | null) {
         return;
       }
       const target = e.target as HTMLElement | null;
-      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+      const typing =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
       if (typing || s.paletteOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === '/') {
         e.preventDefault();
         store.set({ paletteOpen: true, paletteSeed: '' });
       } else if (e.key === 'Escape') store.set({ inspector: null });
-      else if (s.spec.navigation.mode === 'stepper' && (e.key === ']' || e.key === '[')) setStep(s.activeStep + (e.key === ']' ? 1 : -1));
+      else if (s.spec.navigation.mode === 'stepper' && (e.key === ']' || e.key === '['))
+        setStep(s.activeStep + (e.key === ']' ? 1 : -1));
       else if (s.spec.intent === 'fraud' && cases.current) {
         const k = e.key.toLowerCase();
         if (k === 'a') decide(cases.current, 'approved');
@@ -112,7 +126,11 @@ function useKeyboard(fraudCases: FraudCase[] | null) {
   }, []);
 }
 
-const DEVICES: Array<{ id: DevicePreview; label: string; icon: 'monitor' | 'tablet' | 'phone' | 'layers' }> = [
+const DEVICES: Array<{
+  id: DevicePreview;
+  label: string;
+  icon: 'monitor' | 'tablet' | 'phone' | 'layers';
+}> = [
   { id: 'auto', label: 'Auto (this device)', icon: 'layers' },
   { id: 'desktop', label: 'Desktop', icon: 'monitor' },
   { id: 'tablet', label: 'Tablet', icon: 'tablet' },
@@ -124,15 +142,29 @@ function SimClock() {
   const sim = useApp((s) => s.sim);
   return (
     <div className="simclock" role="group" aria-label="Simulated clock">
-      <span className="simclock__time mono" title="Simulated IST clock driving the synthetic live stream">
-        <span className={clsx('dot', !sim.paused && 'is-live')} /> {fmtTime(now)} <span className="muted hide-sm">IST · sim</span>
+      <span
+        className="simclock__time mono"
+        title="Simulated IST clock driving the synthetic live stream"
+      >
+        <span className={clsx('dot', !sim.paused && 'is-live')} /> {fmtTime(now)}{' '}
+        <span className="muted hide-sm">IST · sim</span>
       </span>
-      <button type="button" className="iconbtn" onClick={() => setSim({ paused: !sim.paused })} aria-label={sim.paused ? 'Resume stream' : 'Pause stream'}>
+      <button
+        type="button"
+        className="iconbtn"
+        onClick={() => setSim({ paused: !sim.paused })}
+        aria-label={sim.paused ? 'Resume stream' : 'Pause stream'}
+      >
         <Icon name={sim.paused ? 'play' : 'pause'} size={15} />
       </button>
       <label className="select select--bare hide-sm">
         <span className="sr-only">Stream speed</span>
-        <select value={sim.speed} onChange={(e: ChangeEvent<HTMLSelectElement>) => setSim({ speed: Number(e.target.value) })}>
+        <select
+          value={sim.speed}
+          onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+            setSim({ speed: Number(e.target.value) })
+          }
+        >
           {[1, 20, 60, 120].map((s) => (
             <option key={s} value={s}>
               {s}×
@@ -151,24 +183,41 @@ function TopBar() {
   const inspector = useApp((s) => s.inspector);
   return (
     <header className="topbar">
-      <a className="brand" href="/" onClick={(e: { preventDefault(): void }) => (e.preventDefault(), navigate('/'))} aria-label="MorphOps home">
+      <a
+        className="brand"
+        href="/"
+        onClick={(e: { preventDefault(): void }) => (e.preventDefault(), navigate('/'))}
+        aria-label="MorphOps home"
+      >
         <span className="brand__mark" aria-hidden="true" />
         <span className="brand__name">MorphOps</span>
       </a>
-      <button type="button" className="cmd-trigger" onClick={() => store.set({ paletteOpen: true, paletteSeed: '', clarification: null })} data-bench="cmd">
+      <button
+        type="button"
+        className="cmd-trigger"
+        onClick={() => store.set({ paletteOpen: true, paletteSeed: '', clarification: null })}
+        data-bench="cmd"
+      >
         <Icon name="sparkle" size={16} />
         <span className="cmd-trigger__text">Tell MorphOps what you’re doing…</span>
         <kbd className="hide-sm">⌘K</kbd>
       </button>
       <SimClock />
       <div className="topbar__tools">
-        <label className="select hide-sm" title="Device signal: preview how the engine morphs for other devices">
+        <label
+          className="select hide-sm"
+          title="Device signal: preview how the engine morphs for other devices"
+        >
           <span className="sr-only">Device preview</span>
           <select
             value={preview}
             onChange={(e: ChangeEvent<HTMLSelectElement>) => {
               store.set({ devicePreview: e.target.value as DevicePreview });
-              morph({ trigger: 'device', keepStep: true, label: `Device preview: ${e.target.value}` });
+              morph({
+                trigger: 'device',
+                keepStep: true,
+                label: `Device preview: ${e.target.value}`,
+              });
             }}
           >
             {DEVICES.map((d) => (
@@ -178,14 +227,32 @@ function TopBar() {
             ))}
           </select>
         </label>
-        <label className="switch hide-sm" title="Morph automatically when a live incident is detected">
-          <input type="checkbox" checked={auto} onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoMorph(e.target.checked)} />
+        <label
+          className="switch hide-sm"
+          title="Morph automatically when a live incident is detected"
+        >
+          <input
+            type="checkbox"
+            checked={auto}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoMorph(e.target.checked)}
+          />
           <span>Auto-morph</span>
         </label>
-        <button type="button" className={clsx('iconbtn', inspector && 'is-on')} onClick={() => store.set({ inspector: inspector ? null : 'why' })} aria-label="Toggle inspector" title="Why this layout? · Learned · Timeline · Spec">
+        <button
+          type="button"
+          className={clsx('iconbtn', inspector && 'is-on')}
+          onClick={() => store.set({ inspector: inspector ? null : 'why' })}
+          aria-label="Toggle inspector"
+          title="Why this layout? · Learned · Timeline · Spec"
+        >
           <Icon name="info" />
         </button>
-        <button type="button" className="iconbtn" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
+        <button
+          type="button"
+          className="iconbtn"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+        >
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
         </button>
         <button type="button" className="btn btn--sm btn--primary hide-sm" onClick={startDemo}>
@@ -201,23 +268,50 @@ function IncidentBanner() {
   const intent = useApp((s) => s.current.intent);
   const dismissed = useApp((s) => s.bannerDismissedAt);
   const auto = useApp((s) => s.autoMorph);
-  if (!live?.breach || intent === 'investigate' || (dismissed !== null && live.since !== null && dismissed >= live.since)) return null;
+  if (
+    !live?.breach ||
+    intent === 'investigate' ||
+    (dismissed !== null && live.since !== null && dismissed >= live.since)
+  )
+    return null;
   return (
     <div className="banner banner--bad" role="alert">
       <Icon name="alert" />
       <p>
-        <b>Live failure spike.</b> Failure rate <span className="mono">{pct(live.rate)}</span> is above its computed threshold <span className="mono">{pct(live.threshold)}</span>
-        {live.since ? ` since ${fmtTime(live.since)}` : ''}. Reorganise the console for investigation?
+        <b>Live failure spike.</b> Failure rate <span className="mono">{pct(live.rate)}</span> is
+        above its computed threshold <span className="mono">{pct(live.threshold)}</span>
+        {live.since ? ` since ${fmtTime(live.since)}` : ''}. Reorganise the console for
+        investigation?
       </p>
       <div className="banner__actions">
-        <button type="button" className="btn btn--sm btn--danger" data-bench="banner-morph" onClick={() => morph({ intent: 'investigate', entities: [], trigger: 'incident', label: 'Incident mode (from live spike)' })}>
+        <button
+          type="button"
+          className="btn btn--sm btn--danger"
+          data-bench="banner-morph"
+          onClick={() =>
+            morph({
+              intent: 'investigate',
+              entities: [],
+              trigger: 'incident',
+              label: 'Incident mode (from live spike)',
+            })
+          }
+        >
           Morph to incident mode
         </button>
-        <button type="button" className="btn btn--sm btn--ghost" onClick={() => store.set({ bannerDismissedAt: store.get().simNow })}>
+        <button
+          type="button"
+          className="btn btn--sm btn--ghost"
+          onClick={() => store.set({ bannerDismissedAt: store.get().simNow })}
+        >
           Not now
         </button>
         <label className="switch">
-          <input type="checkbox" checked={auto} onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoMorph(e.target.checked)} />
+          <input
+            type="checkbox"
+            checked={auto}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => setAutoMorph(e.target.checked)}
+          />
           <span>Always auto-morph</span>
         </label>
       </div>
@@ -233,12 +327,18 @@ function SuggestionChip() {
     <div className="suggestion" role="status">
       <Icon name="sparkle" size={16} />
       <span>
-        Looks like you’re <b>{label.toLowerCase()}</b> — morph? <span className="muted">({sug.reason})</span>
+        Looks like you’re <b>{label.toLowerCase()}</b> — morph?{' '}
+        <span className="muted">({sug.reason})</span>
       </span>
       <button type="button" className="btn btn--sm btn--primary" onClick={acceptSuggestion}>
         Morph
       </button>
-      <button type="button" className="iconbtn" onClick={dismissSuggestion} aria-label="Dismiss suggestion">
+      <button
+        type="button"
+        className="iconbtn"
+        onClick={dismissSuggestion}
+        aria-label="Dismiss suggestion"
+      >
         <Icon name="close" size={15} />
       </button>
     </div>
@@ -251,19 +351,30 @@ function WorkspaceHeader() {
   const h1 = useRef<HTMLHeadingElement | null>(null);
   const lastId = useRef(spec.id);
   useEffect(() => {
-    if (lastId.current !== spec.id && (document.activeElement === document.body || document.activeElement?.closest('.palette, .banner, .suggestion'))) {
+    if (
+      lastId.current !== spec.id &&
+      (document.activeElement === document.body ||
+        document.activeElement?.closest('.palette, .banner, .suggestion'))
+    ) {
       h1.current?.focus({ preventScroll: true });
     }
     lastId.current = spec.id;
   }, [spec.id]);
   const removeFilter = (type: string, value: string) =>
-    morph({ entities: store.get().current.entities.filter((e) => !(e.type === type && e.value === value)), trigger: 'nav', label: 'Removed a filter', keepStep: true });
+    morph({
+      entities: store.get().current.entities.filter((e) => !(e.type === type && e.value === value)),
+      trigger: 'nav',
+      label: 'Removed a filter',
+      keepStep: true,
+    });
   return (
     <div className="ws-head">
       <div className="ws-head__titles">
         <p className="ws-head__eyebrow mono">
-          {spec.navigation.mode} · {spec.density} · {spec.zones.reduce((n, z) => n + z.components.length, 0)} panels
-          {spec.explain.source !== 'manual' && ` · ${pct(spec.explain.confidence, 0)} ${spec.explain.source}`}
+          {spec.navigation.mode} · {spec.density} ·{' '}
+          {spec.zones.reduce((n, z) => n + z.components.length, 0)} panels
+          {spec.explain.source !== 'manual' &&
+            ` · ${pct(spec.explain.confidence, 0)} ${spec.explain.source}`}
         </p>
         <h1 ref={h1} tabIndex={-1}>
           {spec.title}
@@ -271,7 +382,13 @@ function WorkspaceHeader() {
         <div className="ws-head__sub">
           {spec.filters.length ? (
             spec.filters.map((f) => (
-              <button key={f.type + f.value} type="button" className="chip chip--entity" onClick={() => removeFilter(f.type, f.value)} aria-label={`Remove filter ${f.label}`}>
+              <button
+                key={f.type + f.value}
+                type="button"
+                className="chip chip--entity"
+                onClick={() => removeFilter(f.type, f.value)}
+                aria-label={`Remove filter ${f.label}`}
+              >
                 <span className="muted">{f.type}</span> {f.label} <Icon name="close" size={12} />
               </button>
             ))
@@ -279,7 +396,18 @@ function WorkspaceHeader() {
             <span className="muted">{spec.subtitle}</span>
           )}
           {spec.modifiers.length > 0 && (
-            <button type="button" className="chip chip--accent" onClick={() => morph({ modifiers: [], trigger: 'accessibility', label: 'Accessibility mode off', keepStep: true })}>
+            <button
+              type="button"
+              className="chip chip--accent"
+              onClick={() =>
+                morph({
+                  modifiers: [],
+                  trigger: 'accessibility',
+                  label: 'Accessibility mode off',
+                  keepStep: true,
+                })
+              }
+            >
               <Icon name="a11y" size={13} /> Accessibility mode · turn off
             </button>
           )}
@@ -287,16 +415,36 @@ function WorkspaceHeader() {
       </div>
       <div className="ws-head__actions">
         <span className="muted hide-sm">Was this layout right?</span>
-        <button type="button" className={clsx('iconbtn', vote === 'up' && 'is-on')} aria-pressed={vote === 'up'} aria-label="Good layout" onClick={() => voteMorph(true)}>
+        <button
+          type="button"
+          className={clsx('iconbtn', vote === 'up' && 'is-on')}
+          aria-pressed={vote === 'up'}
+          aria-label="Good layout"
+          onClick={() => voteMorph(true)}
+        >
           <Icon name="thumbUp" />
         </button>
-        <button type="button" className={clsx('iconbtn', vote === 'down' && 'is-on')} aria-pressed={vote === 'down'} aria-label="Bad layout" onClick={() => voteMorph(false)}>
+        <button
+          type="button"
+          className={clsx('iconbtn', vote === 'down' && 'is-on')}
+          aria-pressed={vote === 'down'}
+          aria-label="Bad layout"
+          onClick={() => voteMorph(false)}
+        >
           <Icon name="thumbDown" />
         </button>
-        <button type="button" className="btn btn--sm btn--ghost" onClick={() => store.set({ inspector: 'why' })}>
+        <button
+          type="button"
+          className="btn btn--sm btn--ghost"
+          onClick={() => store.set({ inspector: 'why' })}
+        >
           <Icon name="info" size={15} /> Why this layout?
         </button>
-        <button type="button" className="btn btn--sm btn--ghost hide-sm" onClick={() => store.set({ inspector: 'timeline' })}>
+        <button
+          type="button"
+          className="btn btn--sm btn--ghost hide-sm"
+          onClick={() => store.set({ inspector: 'timeline' })}
+        >
           <Icon name="history" size={15} /> Timeline
         </button>
       </div>
@@ -323,7 +471,10 @@ export function Console() {
   const spec = useApp((s) => s.spec);
   const announcement = useApp((s) => s.announcement);
   const inspector = useApp((s) => s.inspector);
-  const fraud = data && spec.intent === 'fraud' ? data.derive('fraud', () => fraudQueue(data.ds, data.now)) : null;
+  const fraud =
+    data && spec.intent === 'fraud'
+      ? data.derive('fraud', () => fraudQueue(data.ds, data.now))
+      : null;
   useKeyboard(fraud);
   const a = spec.accessibility;
   useEffect(() => {
@@ -331,7 +482,14 @@ export function Console() {
   }, [spec.title]);
   return (
     <div
-      className={clsx('console', `nav-${spec.navigation.mode}`, `density-${spec.density}`, a.highContrast && 'hc', inspector && 'has-inspector', spec.navigation.mode === 'single-column' && 'is-linear')}
+      className={clsx(
+        'console',
+        `nav-${spec.navigation.mode}`,
+        `density-${spec.density}`,
+        a.highContrast && 'hc',
+        inspector && 'has-inspector',
+        spec.navigation.mode === 'single-column' && 'is-linear',
+      )}
       style={{ '--font-scale': a.fontScale, '--target': `${a.minTarget}px` }}
       data-device={spec.explain.signals[0]?.value.split(' ')[0]}
     >
@@ -352,13 +510,19 @@ export function Console() {
             </div>
           )}
           <footer className="console__foot muted">
-            Synthetic data — generated in your browser from a seeded PRNG. No real payments, banks’ systems or customers are involved.
+            Synthetic data — generated in your browser from a seeded PRNG. No real payments, banks’
+            systems or customers are involved.
           </footer>
         </main>
         <Inspector />
       </div>
       <SuggestionChip />
-      <button type="button" className="fab show-sm" aria-label="Tell MorphOps what you are doing" onClick={() => store.set({ paletteOpen: true, paletteSeed: '' })}>
+      <button
+        type="button"
+        className="fab show-sm"
+        aria-label="Tell MorphOps what you are doing"
+        onClick={() => store.set({ paletteOpen: true, paletteSeed: '' })}
+      >
         <Icon name="sparkle" size={22} />
       </button>
       <CommandPalette />

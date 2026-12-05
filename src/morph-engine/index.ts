@@ -15,8 +15,23 @@ export { composeLayout, validateLayoutSpec, type ComposeInput } from './composer
 export { buildResolverIndex, resolveIntent, CLARIFY_THRESHOLD } from './resolver.ts';
 export { extractEntities, startOfLocalDay, formatINR, type Clock } from './entities.ts';
 export { scoreWidgets, tagOverlap } from './prioritizer.ts';
-export { applyFeedback, describeModel, emptyModel, forget, loadModel, STEP, type FeedbackEvent, type LearnedItem } from './learning.ts';
-export { classifyDevice, defaultSignals, inferFromBehaviour, type InteractionRecord, type BehaviourSuggestion } from './signals.ts';
+export {
+  applyFeedback,
+  describeModel,
+  emptyModel,
+  forget,
+  loadModel,
+  STEP,
+  type FeedbackEvent,
+  type LearnedItem,
+} from './learning.ts';
+export {
+  classifyDevice,
+  defaultSignals,
+  inferFromBehaviour,
+  type InteractionRecord,
+  type BehaviourSuggestion,
+} from './signals.ts';
 export { tokenize, buildLexicon } from './text.ts';
 
 export interface MorphEngine {

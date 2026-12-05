@@ -5,7 +5,13 @@
  */
 import type { DomainConfig, WidgetMeta } from '../../morph-engine/index.ts';
 
-const widget = (id: string, title: string, tags: string[], intents: Record<string, number>, span = 4): WidgetMeta => ({
+const widget = (
+  id: string,
+  title: string,
+  tags: string[],
+  intents: Record<string, number>,
+  span = 4,
+): WidgetMeta => ({
   id,
   title,
   description: title,
@@ -51,7 +57,11 @@ export const supportDomain: DomainConfig = {
       description: 'Tickets about to breach → owner → reply.',
       kind: 'task',
       keywords: ['sla', 'breach', 'overdue', 'late', 'urgent', 'escalation'],
-      examples: ['which tickets are about to breach sla', 'show overdue urgent tickets', 'rescue late tickets'],
+      examples: [
+        'which tickets are about to breach sla',
+        'show overdue urgent tickets',
+        'rescue late tickets',
+      ],
       navigation: 'stepper',
       density: 'regular',
       zones: [
@@ -71,7 +81,11 @@ export const supportDomain: DomainConfig = {
       description: 'Low-CSAT conversations and coaching notes.',
       kind: 'task',
       keywords: ['csat', 'quality', 'coach', 'unhappy', 'complaints', 'satisfaction'],
-      examples: ['why are customers unhappy', 'review low csat conversations', 'coach agents on quality'],
+      examples: [
+        'why are customers unhappy',
+        'review low csat conversations',
+        'coach agents on quality',
+      ],
       navigation: 'single-column',
       density: 'comfortable',
       zones: [{ id: 'quality', label: 'Quality', tags: ['csat'] }],

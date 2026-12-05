@@ -46,9 +46,18 @@ function parseClockTime(raw: string): number | null {
 
 const TIME = String.raw`(\d{1,2}(?::\d{2})?\s*(?:am|pm)?)`;
 const UNIT: Record<string, number> = {
-  min: MIN, mins: MIN, minute: MIN, minutes: MIN,
-  hr: HOUR, hrs: HOUR, hour: HOUR, hours: HOUR,
-  day: DAY, days: DAY, week: 7 * DAY, weeks: 7 * DAY,
+  min: MIN,
+  mins: MIN,
+  minute: MIN,
+  minutes: MIN,
+  hr: HOUR,
+  hrs: HOUR,
+  hour: HOUR,
+  hours: HOUR,
+  day: DAY,
+  days: DAY,
+  week: 7 * DAY,
+  weeks: 7 * DAY,
 };
 
 interface Match {
@@ -61,10 +70,18 @@ export function extractTime(text: string, clock: Clock): Match[] {
   const s = normalize(text);
   const day0 = startOfLocalDay(clock);
   const out: Match[] = [];
-  const push = (re: RegExp, build: (m: RegExpMatchArray) => Omit<Entity, 'type' | 'raw'> | null) => {
+  const push = (
+    re: RegExp,
+    build: (m: RegExpMatchArray) => Omit<Entity, 'type' | 'raw'> | null,
+  ) => {
     for (const m of s.matchAll(re)) {
       const e = build(m);
-      if (e) out.push({ entity: { type: 'time', raw: m[0], ...e }, index: m.index ?? 0, length: m[0].length });
+      if (e)
+        out.push({
+          entity: { type: 'time', raw: m[0], ...e },
+          index: m.index ?? 0,
+          length: m[0].length,
+        });
     }
   };
 
@@ -81,12 +98,20 @@ export function extractTime(text: string, clock: Clock): Match[] {
   push(new RegExp(String.raw`\b(?:since|after|from)\s+${TIME}`, 'g'), (m) => {
     const a = parseClockTime(m[1] ?? '');
     if (a === null) return null;
-    return { value: `since-${a}`, label: `since ${fmtClock(a)}`, range: { start: day0 + a * MIN, end: clock.now } };
+    return {
+      value: `since-${a}`,
+      label: `since ${fmtClock(a)}`,
+      range: { start: day0 + a * MIN, end: clock.now },
+    };
   });
   push(new RegExp(String.raw`\b(?:before|until|till)\s+${TIME}`, 'g'), (m) => {
     const a = parseClockTime(m[1] ?? '');
     if (a === null) return null;
-    return { value: `before-${a}`, label: `before ${fmtClock(a)}`, range: { start: day0, end: day0 + a * MIN } };
+    return {
+      value: `before-${a}`,
+      label: `before ${fmtClock(a)}`,
+      range: { start: day0, end: day0 + a * MIN },
+    };
   });
   push(/\b(?:last|past|previous)\s+(\d+)?\s*(mins?|minutes?|hrs?|hours?|days?|weeks?)\b/g, (m) => {
     const n = m[1] ? Number(m[1]) : 1;
@@ -98,10 +123,26 @@ export function extractTime(text: string, clock: Clock): Match[] {
       range: { start: clock.now - n * unit, end: clock.now },
     };
   });
-  push(/\bthis week\b/g, () => ({ value: 'last-7-day', label: 'last 7 days', range: { start: day0 - 6 * DAY, end: clock.now } }));
-  push(/\b(?:this|last)\s+month\b/g, () => ({ value: 'last-30-day', label: 'last 30 days', range: { start: day0 - 29 * DAY, end: clock.now } }));
-  push(/\byesterday\b/g, () => ({ value: 'yesterday', label: 'yesterday', range: { start: day0 - DAY, end: day0 } }));
-  push(/\b(?:today|todays|right now|currently|so far)\b/g, () => ({ value: 'today', label: 'today', range: { start: day0, end: clock.now } }));
+  push(/\bthis week\b/g, () => ({
+    value: 'last-7-day',
+    label: 'last 7 days',
+    range: { start: day0 - 6 * DAY, end: clock.now },
+  }));
+  push(/\b(?:this|last)\s+month\b/g, () => ({
+    value: 'last-30-day',
+    label: 'last 30 days',
+    range: { start: day0 - 29 * DAY, end: clock.now },
+  }));
+  push(/\byesterday\b/g, () => ({
+    value: 'yesterday',
+    label: 'yesterday',
+    range: { start: day0 - DAY, end: day0 },
+  }));
+  push(/\b(?:today|todays|right now|currently|so far)\b/g, () => ({
+    value: 'today',
+    label: 'today',
+    range: { start: day0, end: clock.now },
+  }));
   const parts: Array<[RegExp, string, number, number]> = [
     [/\bthis morning\b/g, 'this morning', 6 * 60, 12 * 60],
     [/\bthis afternoon\b/g, 'this afternoon', 12 * 60, 17 * 60],
@@ -111,7 +152,10 @@ export function extractTime(text: string, clock: Clock): Match[] {
     push(re, () => ({
       value: label.replace(' ', '-'),
       label,
-      range: { start: day0 + a * MIN, end: Math.min(day0 + b * MIN, Math.max(clock.now, day0 + a * MIN)) },
+      range: {
+        start: day0 + a * MIN,
+        end: Math.min(day0 + b * MIN, Math.max(clock.now, day0 + a * MIN)),
+      },
     }));
   }
   return out;
@@ -153,18 +197,33 @@ export function extractAmounts(text: string): Match[] {
     const a = parseAmount(m[1] ?? '0', m[2]);
     const b = parseAmount(m[3] ?? '0', m[4]);
     out.push({
-      entity: { type: 'amount', raw: m[0], value: `${a}-${b}`, label: `${formatINR(a)}–${formatINR(b)}`, num: { op: 'between', value: a, value2: b } },
+      entity: {
+        type: 'amount',
+        raw: m[0],
+        value: `${a}-${b}`,
+        label: `${formatINR(a)}–${formatINR(b)}`,
+        num: { op: 'between', value: a, value2: b },
+      },
       index: m.index ?? 0,
       length: m[0].length,
     });
   }
-  const cmp = new RegExp(String.raw`\b(above|over|more than|greater than|at least|exceeding|below|under|less than|upto|up to)\s+${AMT}`, 'g');
+  const cmp = new RegExp(
+    String.raw`\b(above|over|more than|greater than|at least|exceeding|below|under|less than|upto|up to)\s+${AMT}`,
+    'g',
+  );
   for (const m of s.matchAll(cmp)) {
     const op = /above|over|more|greater|least|exceed/.test(m[1] ?? '') ? 'gt' : 'lt';
     const v = parseAmount(m[2] ?? '0', m[3]);
     if (!Number.isFinite(v) || v <= 0) continue;
     out.push({
-      entity: { type: 'amount', raw: m[0], value: `${op}-${v}`, label: `${op === 'gt' ? 'above' : 'below'} ${formatINR(v)}`, num: { op, value: v } },
+      entity: {
+        type: 'amount',
+        raw: m[0],
+        value: `${op}-${v}`,
+        label: `${op === 'gt' ? 'above' : 'below'} ${formatINR(v)}`,
+        num: { op, value: v },
+      },
       index: m.index ?? 0,
       length: m[0].length,
     });
@@ -172,7 +231,10 @@ export function extractAmounts(text: string): Match[] {
   return out;
 }
 
-export function extractFromDictionaries(text: string, dictionaries: Record<string, DictionaryEntry[]>): Match[] {
+export function extractFromDictionaries(
+  text: string,
+  dictionaries: Record<string, DictionaryEntry[]>,
+): Match[] {
   const s = ` ${normalize(text)} `;
   const candidates: Array<{ type: string; entry: DictionaryEntry; alias: string }> = [];
   for (const [type, entries] of Object.entries(dictionaries)) {
@@ -197,15 +259,27 @@ export function extractFromDictionaries(text: string, dictionaries: Record<strin
       if (taken.some(([a, b]) => start < b && end > a)) continue;
       if (out.some((o) => o.entity.type === c.type && o.entity.value === c.entry.value)) continue;
       taken.push([start, end]);
-      out.push({ entity: { type: c.type, value: c.entry.value, label: c.entry.label, raw: c.alias }, index: start, length: c.alias.length });
+      out.push({
+        entity: { type: c.type, value: c.entry.value, label: c.entry.label, raw: c.alias },
+        index: start,
+        length: c.alias.length,
+      });
     }
   }
   return out;
 }
 
 /** Run every extractor, drop overlaps (longest first), return entities in reading order. */
-export function extractEntities(text: string, clock: Clock, dictionaries: Record<string, DictionaryEntry[]>): Entity[] {
-  const all = [...extractTime(text, clock), ...extractAmounts(text), ...extractFromDictionaries(text, dictionaries)];
+export function extractEntities(
+  text: string,
+  clock: Clock,
+  dictionaries: Record<string, DictionaryEntry[]>,
+): Entity[] {
+  const all = [
+    ...extractTime(text, clock),
+    ...extractAmounts(text),
+    ...extractFromDictionaries(text, dictionaries),
+  ];
   all.sort((a, b) => b.length - a.length);
   const kept: Match[] = [];
   for (const m of all) {

@@ -29,7 +29,19 @@ import { capture } from './lib/flip.ts';
 
 export const engine = createMorphEngine(paymentsDomain);
 
-export type Trigger = 'start' | 'command' | 'clarification' | 'suggestion' | 'incident' | 'auto' | 'feedback' | 'device' | 'accessibility' | 'rollback' | 'demo' | 'nav';
+export type Trigger =
+  | 'start'
+  | 'command'
+  | 'clarification'
+  | 'suggestion'
+  | 'incident'
+  | 'auto'
+  | 'feedback'
+  | 'device'
+  | 'accessibility'
+  | 'rollback'
+  | 'demo'
+  | 'nav';
 
 export interface TimelineEntry {
   n: number;
@@ -146,13 +158,22 @@ function initialSignals(): Signals {
 }
 
 const initialPrefs = typeof window !== 'undefined' ? loadModel(readLS(LS.prefs)) : emptyModel();
-const initialSpec = engine.compose({ intent: 'overview', signals: initialSignals(), prefs: initialPrefs });
+const initialSpec = engine.compose({
+  intent: 'overview',
+  signals: initialSignals(),
+  prefs: initialPrefs,
+});
 const todayStart = istDayStart(Date.now());
 
 export const store = createStore<AppState>({
   ds: null,
   dataVersion: 0,
-  sim: { anchorReal: Date.now(), anchorSim: todayStart + SIM_START_MIN * MINUTE, speed: DEFAULT_SPEED, paused: false },
+  sim: {
+    anchorReal: Date.now(),
+    anchorSim: todayStart + SIM_START_MIN * MINUTE,
+    speed: DEFAULT_SPEED,
+    paused: false,
+  },
   simNow: todayStart + SIM_START_MIN * MINUTE,
   live: null,
   current: { intent: 'overview', modifiers: [], entities: [] },
@@ -199,14 +220,22 @@ const PREVIEW_SIZES: Record<Exclude<DevicePreview, 'auto'>, [number, number, boo
 };
 
 export function currentSignals(s: AppState = store.get()): Signals {
-  const [w, h, coarse] = s.devicePreview === 'auto' ? [s.viewport.width, s.viewport.height, s.viewport.coarse] : PREVIEW_SIZES[s.devicePreview];
+  const [w, h, coarse] =
+    s.devicePreview === 'auto'
+      ? [s.viewport.width, s.viewport.height, s.viewport.coarse]
+      : PREVIEW_SIZES[s.devicePreview];
   const live = s.live;
   return {
     device: classifyDevice(w, h, coarse),
     accessibility: { ...s.media },
-    urgency: live && live.breach
-      ? { level: live.level, tags: ['incident', 'failures'], reason: `failure rate ${(live.rate * 100).toFixed(1)}% > threshold ${(live.threshold * 100).toFixed(1)}%` }
-      : { level: 0, tags: [], reason: '' },
+    urgency:
+      live && live.breach
+        ? {
+            level: live.level,
+            tags: ['incident', 'failures'],
+            reason: `failure rate ${(live.rate * 100).toFixed(1)}% > threshold ${(live.threshold * 100).toFixed(1)}%`,
+          }
+        : { level: 0, tags: [], reason: '' },
   };
 }
 
@@ -216,7 +245,15 @@ export function currentSignals(s: AppState = store.get()): Signals {
 
 let timelineSeq = 0;
 
-export function morph(next: Partial<Current> & { trigger: Trigger; label?: string; query?: string; keepStep?: boolean; silent?: boolean }): LayoutSpec {
+export function morph(
+  next: Partial<Current> & {
+    trigger: Trigger;
+    label?: string;
+    query?: string;
+    keepStep?: boolean;
+    silent?: boolean;
+  },
+): LayoutSpec {
   const s = store.get();
   const current: Current = {
     intent: next.intent ?? s.current.intent,
@@ -231,7 +268,14 @@ export function morph(next: Partial<Current> & { trigger: Trigger; label?: strin
     entities: current.entities,
     signals: currentSignals(s),
     prefs: s.prefs,
-    resolution: r ? { confidence: r.confidence, source: r.source, query: r.query, matchedTerms: r.matchedTerms } : { confidence: 1, source: next.trigger === 'incident' || next.trigger === 'auto' ? 'signal' : 'manual', query: next.query ?? '', matchedTerms: [] },
+    resolution: r
+      ? { confidence: r.confidence, source: r.source, query: r.query, matchedTerms: r.matchedTerms }
+      : {
+          confidence: 1,
+          source: next.trigger === 'incident' || next.trigger === 'auto' ? 'signal' : 'manual',
+          query: next.query ?? '',
+          matchedTerms: [],
+        },
   });
   capture();
   const entry: TimelineEntry = {
@@ -260,7 +304,10 @@ export function morph(next: Partial<Current> & { trigger: Trigger; label?: strin
 }
 
 /** Explicit command from the command bar (or the guided demo). */
-export async function runCommand(text: string, trigger: Trigger = 'command'): Promise<IntentResult> {
+export async function runCommand(
+  text: string,
+  trigger: Trigger = 'command',
+): Promise<IntentResult> {
   const s = store.get();
   const clock = { now: s.simNow, tzOffsetMin: 330 };
   let result = engine.resolve(text, { clock, prefs: s.prefs, currentIntent: s.current.intent });
@@ -271,16 +318,28 @@ export async function runCommand(text: string, trigger: Trigger = 'command'): Pr
     return result;
   }
   // "turn off accessibility", "normal view", "reset" remove modifiers; otherwise they accumulate.
-  const modifierOff = /\b(turn off|switch off|disable|exit|stop|remove|without)\b[\w\s]*\b(accessibility|a11y|large|bigger|contrast|vision|accessible)\b/i.test(text);
+  const modifierOff =
+    /\b(turn off|switch off|disable|exit|stop|remove|without)\b[\w\s]*\b(accessibility|a11y|large|bigger|contrast|vision|accessible)\b/i.test(
+      text,
+    );
   const resetWords = /\b(reset|normal view|default view|standard view)\b/i.test(text);
-  const modifiers = modifierOff || (resetWords && !result.modifiers.length) ? [] : [...new Set([...s.current.modifiers, ...result.modifiers])];
-  const keepEntities = result.intent === s.current.intent && result.entities.length === 0 && result.modifiers.length > 0;
+  const modifiers =
+    modifierOff || (resetWords && !result.modifiers.length)
+      ? []
+      : [...new Set([...s.current.modifiers, ...result.modifiers])];
+  const keepEntities =
+    result.intent === s.current.intent &&
+    result.entities.length === 0 &&
+    result.modifiers.length > 0;
   morph({
     intent: result.intent,
     modifiers,
     entities: keepEntities ? s.current.entities : result.entities,
     resolution: result,
-    trigger: (result.modifiers.length || modifierOff) && result.intent === s.current.intent ? 'accessibility' : trigger,
+    trigger:
+      (result.modifiers.length || modifierOff) && result.intent === s.current.intent
+        ? 'accessibility'
+        : trigger,
     query: text,
   });
   store.set({ paletteOpen: false });
@@ -293,15 +352,27 @@ export function chooseClarification(intent: string) {
   const c = s.clarification;
   if (!c) return;
   const tokens = engine.tokens(c.query);
-  setPrefs(applyFeedback(s.prefs, { type: 'correction', tokens, toIntent: intent, fromIntent: c.intent }));
-  morph({ intent, entities: c.entities, resolution: { ...c, intent, needsClarification: false, source: 'manual' }, trigger: 'clarification', query: c.query });
+  setPrefs(
+    applyFeedback(s.prefs, { type: 'correction', tokens, toIntent: intent, fromIntent: c.intent }),
+  );
+  morph({
+    intent,
+    entities: c.entities,
+    resolution: { ...c, intent, needsClarification: false, source: 'manual' },
+    trigger: 'clarification',
+    query: c.query,
+  });
   store.set({ paletteOpen: false });
 }
 
 export function rollback(n: number) {
   const entry = store.get().timeline.find((t) => t.n === n);
   if (!entry) return;
-  morph({ ...entry.current, trigger: 'rollback', label: `Rolled back to #${n} · ${entry.spec.title}` });
+  morph({
+    ...entry.current,
+    trigger: 'rollback',
+    label: `Rolled back to #${n} · ${entry.spec.title}`,
+  });
 }
 
 export function setStep(i: number) {
@@ -310,7 +381,10 @@ export function setStep(i: number) {
   const step = Math.max(0, Math.min(max, i));
   if (step === s.activeStep) return;
   capture();
-  store.set({ activeStep: step, announcement: `Step ${step + 1} of ${max + 1}: ${s.spec.zones[step]?.label}` });
+  store.set({
+    activeStep: step,
+    announcement: `Step ${step + 1} of ${max + 1}: ${s.spec.zones[step]?.label}`,
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -325,17 +399,34 @@ function setPrefs(prefs: PreferenceModel) {
 export function feedback(ev: FeedbackEvent, opts: { recompose?: boolean; toast?: string } = {}) {
   const s = store.get();
   setPrefs(applyFeedback(s.prefs, ev));
-  if (opts.recompose !== false) morph({ trigger: 'feedback', label: opts.toast ?? `Feedback: ${ev.type}`, keepStep: true });
+  if (opts.recompose !== false)
+    morph({ trigger: 'feedback', label: opts.toast ?? `Feedback: ${ev.type}`, keepStep: true });
   if (opts.toast) toast(opts.toast);
 }
 
 export function voteMorph(up: boolean) {
   const s = store.get();
-  const primary = s.spec.zones.flatMap((z) => z.components.filter((c) => c.variant === 'expanded' || c.rank <= 3).map((c) => c.widgetId));
-  const tokens = s.current.resolution?.query ? engine.tokens(s.current.resolution.query) : undefined;
-  setPrefs(applyFeedback(s.prefs, { type: 'thumb', intent: s.spec.intent, up, primary, queryTokens: up ? undefined : tokens }));
+  const primary = s.spec.zones.flatMap((z) =>
+    z.components.filter((c) => c.variant === 'expanded' || c.rank <= 3).map((c) => c.widgetId),
+  );
+  const tokens = s.current.resolution?.query
+    ? engine.tokens(s.current.resolution.query)
+    : undefined;
+  setPrefs(
+    applyFeedback(s.prefs, {
+      type: 'thumb',
+      intent: s.spec.intent,
+      up,
+      primary,
+      queryTokens: up ? undefined : tokens,
+    }),
+  );
   store.set({ morphVote: { ...s.morphVote, [s.spec.id]: up ? 'up' : 'down' } });
-  toast(up ? 'Thanks — MorphOps will favour this arrangement.' : 'Noted — the lead panels of this layout were down-weighted for next time.');
+  toast(
+    up
+      ? 'Thanks — MorphOps will favour this arrangement.'
+      : 'Noted — the lead panels of this layout were down-weighted for next time.',
+  );
 }
 
 export function forgetLearned(key: string) {
@@ -355,7 +446,10 @@ export const learnedItems = () => describeModel(store.get().prefs, paymentsDomai
 export function recordInteraction(widgetId: string) {
   const s = store.get();
   const now = Date.now();
-  const interactions = [...s.interactions.filter((i) => now - i.at < 120_000), { widgetId, at: now }].slice(-30);
+  const interactions = [
+    ...s.interactions.filter((i) => now - i.at < 120_000),
+    { widgetId, at: now },
+  ].slice(-30);
   const prefs = applyFeedback(s.prefs, { type: 'interaction', intent: s.spec.intent, widgetId });
   let suggestion = s.suggestion;
   if (!suggestion && now > s.suggestionSnoozedUntil && !s.demoRunning) {
@@ -368,7 +462,12 @@ export function recordInteraction(widgetId: string) {
 export function acceptSuggestion() {
   const sug = store.get().suggestion;
   if (!sug) return;
-  morph({ intent: sug.intent, entities: [], trigger: 'suggestion', label: `Suggested from behaviour: ${sug.reason}` });
+  morph({
+    intent: sug.intent,
+    entities: [],
+    trigger: 'suggestion',
+    label: `Suggested from behaviour: ${sug.reason}`,
+  });
   store.set({ interactions: [] });
 }
 
@@ -382,7 +481,10 @@ export function dismissSuggestion() {
 
 export function simNowFrom(sim: Sim, real = Date.now()): number {
   if (sim.paused) return sim.anchorSim;
-  return Math.min(sim.anchorSim + (real - sim.anchorReal) * sim.speed, istDayStart(sim.anchorSim) + DAY - MINUTE);
+  return Math.min(
+    sim.anchorSim + (real - sim.anchorReal) * sim.speed,
+    istDayStart(sim.anchorSim) + DAY - MINUTE,
+  );
 }
 
 /** Optional URL overrides for demos: /console?at=15:10&speed=60 */
@@ -393,7 +495,9 @@ function applyUrlClock() {
   const s = store.get();
   const day = istDayStart(s.sim.anchorSim);
   const patch: Partial<Sim> = { anchorReal: Date.now() };
-  if (at) patch.anchorSim = day + (Math.min(23, Number(at[1])) * 60 + Math.min(59, Number(at[2]))) * MINUTE;
+  if (at)
+    patch.anchorSim =
+      day + (Math.min(23, Number(at[1])) * 60 + Math.min(59, Number(at[2]))) * MINUTE;
   if (speed > 0 && speed <= 600) patch.speed = speed;
   if (at || speed) store.set({ sim: { ...s.sim, ...patch } });
 }
@@ -410,7 +514,12 @@ export function initData() {
 export function setSim(patch: Partial<Pick<Sim, 'speed' | 'paused'>> & { jumpTo?: number }) {
   const s = store.get();
   const now = patch.jumpTo ?? simNowFrom(s.sim);
-  const sim: Sim = { anchorReal: Date.now(), anchorSim: now, speed: patch.speed ?? s.sim.speed, paused: patch.paused ?? s.sim.paused };
+  const sim: Sim = {
+    anchorReal: Date.now(),
+    anchorSim: now,
+    speed: patch.speed ?? s.sim.speed,
+    paused: patch.paused ?? s.sim.paused,
+  };
   store.set({ sim });
   tick();
 }
@@ -437,8 +546,15 @@ export function tick() {
 function onIncidentDetected() {
   const s = store.get();
   if (s.autoMorph && s.current.intent !== 'investigate' && !s.demoRunning) {
-    morph({ intent: 'investigate', entities: [], trigger: 'auto', label: 'Auto-morph: live failure spike' });
-    toast('Auto-morph: the failure spike crossed its threshold, so the console reorganised for investigation.');
+    morph({
+      intent: 'investigate',
+      entities: [],
+      trigger: 'auto',
+      label: 'Auto-morph: live failure spike',
+    });
+    toast(
+      'Auto-morph: the failure spike crossed its threshold, so the console reorganised for investigation.',
+    );
   }
 }
 
@@ -481,7 +597,12 @@ export async function probeLlm(): Promise<boolean> {
 
 async function tryLlm(text: string, base: IntentResult): Promise<IntentResult | null> {
   if (!(await probeLlm())) return null;
-  const intents = paymentsDomain.intents.map((i) => ({ id: i.id, kind: i.kind, label: i.label, description: i.description }));
+  const intents = paymentsDomain.intents.map((i) => ({
+    id: i.id,
+    kind: i.kind,
+    label: i.label,
+    description: i.description,
+  }));
   const r = await fetch('/api/resolve', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -492,7 +613,9 @@ async function tryLlm(text: string, base: IntentResult): Promise<IntentResult | 
   const j = (await r.json()) as { intent?: string; confidence?: number; modifiers?: string[] };
   const task = paymentsDomain.intents.find((i) => i.id === j.intent && i.kind === 'task');
   if (!task || typeof j.confidence !== 'number') return null;
-  const modifiers = (j.modifiers ?? []).filter((m) => paymentsDomain.intents.some((i) => i.id === m && i.kind === 'modifier'));
+  const modifiers = (j.modifiers ?? []).filter((m) =>
+    paymentsDomain.intents.some((i) => i.id === m && i.kind === 'modifier'),
+  );
   // Entities always come from the deterministic extractors (exact time ranges, amounts).
   return {
     ...base,

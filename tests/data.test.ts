@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDataset, extendToday, generateMinute } from '../src/data/generate.ts';
-import { fraudQueue, liveStatus, relatedEvents, rootCause, filterFromEntities } from '../src/data/analytics.ts';
+import {
+  fraudQueue,
+  liveStatus,
+  relatedEvents,
+  rootCause,
+  filterFromEntities,
+} from '../src/data/analytics.ts';
 import { reconcile } from '../src/data/recon.ts';
 import { MINUTE, istDayStart } from '../src/data/model.ts';
 import { createMorphEngine } from '../src/morph-engine/index.ts';
@@ -14,7 +20,10 @@ const now = at(16, 30);
 
 describe('synthetic dataset', () => {
   it('is deterministic for the same date and minute', () => {
-    assert.deepEqual(generateMinute('2026-12-06', dayStart, 845, 0), generateMinute('2026-12-06', dayStart, 845, 0));
+    assert.deepEqual(
+      generateMinute('2026-12-06', dayStart, 845, 0),
+      generateMinute('2026-12-06', dayStart, 845, 0),
+    );
   });
   it('has a month of history and row-level data for yesterday and today', () => {
     assert.equal(ds.days.filter(Boolean).length, 30);
@@ -40,7 +49,10 @@ describe('root cause (computed, not hard-coded)', () => {
     assert.ok(rc.top!.z > 3 && rc.top!.lift > 5, rc.narrative);
   });
   it('finds the different morning SBI incident when asked about the morning', () => {
-    const r = createMorphEngine(paymentsDomain).resolve('investigate failures between 10am and 11am', { clock: { now, tzOffsetMin: 330 } });
+    const r = createMorphEngine(paymentsDomain).resolve(
+      'investigate failures between 10am and 11am',
+      { clock: { now, tzOffsetMin: 330 } },
+    );
     const rc = rootCause(ds, filterFromEntities(r.entities), now);
     assert.equal(rc.top?.dims.bank, 'SBI');
     assert.equal(rc.top?.dims.method, 'UPI');
@@ -81,10 +93,17 @@ describe('reconciliation', () => {
   const rec = reconcile(ds.yesterday, ds.date);
   it('detects every class of mismatch', () => {
     const kinds = new Set(rec.mismatches.map((m) => m.kind));
-    assert.deepEqual([...kinds].sort(), ['amount-mismatch', 'duplicate', 'missing-in-bank', 'unexpected-credit']);
+    assert.deepEqual([...kinds].sort(), [
+      'amount-mismatch',
+      'duplicate',
+      'missing-in-bank',
+      'unexpected-credit',
+    ]);
   });
   it('explains the mis-applied fee on the Axis netbanking batch', () => {
-    const axis = rec.mismatches.filter((m) => m.bank === 'AXIS' && m.method === 'NETBANKING' && m.kind === 'amount-mismatch');
+    const axis = rec.mismatches.filter(
+      (m) => m.bank === 'AXIS' && m.method === 'NETBANKING' && m.kind === 'amount-mismatch',
+    );
     assert.ok(axis.length > 3);
     assert.match(axis[0]!.note, /1\.50% vs contracted 1\.20%/);
   });

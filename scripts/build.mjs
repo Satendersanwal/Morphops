@@ -27,7 +27,9 @@ const v = started.toString(36);
 const html = await readFile('dist/index.html', 'utf8');
 await writeFile(
   'dist/index.html',
-  html.replace('/assets/app.js', `/assets/app.js?v=${v}`).replace('/assets/app.css', `/assets/app.css?v=${v}`),
+  html
+    .replace('/assets/app.js', `/assets/app.js?v=${v}`)
+    .replace('/assets/app.css', `/assets/app.css?v=${v}`),
 );
 
 const outputs = Object.entries(result.metafile.outputs)

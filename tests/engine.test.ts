@@ -27,7 +27,8 @@ const istMinutes = (epoch: number) => {
   const d = new Date(epoch + TZ * 60_000);
   return d.getUTCHours() * 60 + d.getUTCMinutes();
 };
-const visibleIds = (spec: LayoutSpec) => spec.zones.flatMap((z) => z.components.map((c) => c.widgetId));
+const visibleIds = (spec: LayoutSpec) =>
+  spec.zones.flatMap((z) => z.components.map((c) => c.widgetId));
 
 describe('intent resolver', () => {
   const cases: Array<[string, string]> = [
@@ -77,8 +78,16 @@ describe('intent resolver', () => {
   it('learns from a correction: a phrase leans towards the chosen intent', () => {
     const before = resolve('show me the stuck stuff');
     let prefs = emptyModel();
-    prefs = applyFeedback(prefs, { type: 'correction', tokens: engine.tokens('show me the stuck stuff'), toIntent: 'fraud' });
-    prefs = applyFeedback(prefs, { type: 'correction', tokens: engine.tokens('show me the stuck stuff'), toIntent: 'fraud' });
+    prefs = applyFeedback(prefs, {
+      type: 'correction',
+      tokens: engine.tokens('show me the stuck stuff'),
+      toIntent: 'fraud',
+    });
+    prefs = applyFeedback(prefs, {
+      type: 'correction',
+      tokens: engine.tokens('show me the stuck stuff'),
+      toIntent: 'fraud',
+    });
     const after = engine.resolve('show me the stuck stuff', { clock, prefs });
     assert.notEqual(before.intent, 'fraud');
     assert.equal(after.intent, 'fraud');
@@ -108,7 +117,12 @@ describe('entity extraction', () => {
   it('banks, methods, merchants and cities including aliases', () => {
     const e = ents('state bank netbanking for kiranakart in bangalore');
     const types = Object.fromEntries(e.map((x) => [x.type, x.value]));
-    assert.deepEqual(types, { bank: 'SBI', method: 'NETBANKING', merchant: 'kiranakart', city: 'Bengaluru' });
+    assert.deepEqual(types, {
+      bank: 'SBI',
+      method: 'NETBANKING',
+      merchant: 'kiranakart',
+      city: 'Bengaluru',
+    });
   });
 });
 
@@ -124,11 +138,17 @@ describe('prioritizer + layout spec', () => {
   it('investigate becomes a 4-step workflow led by failures and root cause', () => {
     const spec = engine.compose({ intent: 'investigate', signals });
     assert.equal(spec.navigation.mode, 'stepper');
-    assert.deepEqual(spec.navigation.items.map((i) => i.id), ['failed', 'rootcause', 'related', 'resolution']);
+    assert.deepEqual(
+      spec.navigation.items.map((i) => i.id),
+      ['failed', 'rootcause', 'related', 'resolution'],
+    );
     assert.equal(spec.zones[1]!.components[0]!.widgetId, 'root-cause');
     assert.equal(spec.zones[1]!.components[0]!.variant, 'expanded');
     assert.ok(!visibleIds(spec).includes('top-merchants'), 'irrelevant widgets go to the tray');
-    assert.ok(spec.tray.some((t) => t.widgetId === 'top-merchants'), 'tray keeps them');
+    assert.ok(
+      spec.tray.some((t) => t.widgetId === 'top-merchants'),
+      'tray keeps them',
+    );
   });
 
   it('every intent produces a structurally different, valid spec', () => {
@@ -138,7 +158,11 @@ describe('prioritizer + layout spec', () => {
       assert.equal(validateLayoutSpec(spec).ok, true);
       modes.add(spec.navigation.mode);
       const all = [...visibleIds(spec), ...spec.tray.map((t) => t.widgetId)].sort();
-      assert.deepEqual(all, paymentsDomain.widgets.map((w) => w.id).sort(), 'no widget is ever lost');
+      assert.deepEqual(
+        all,
+        paymentsDomain.widgets.map((w) => w.id).sort(),
+        'no widget is ever lost',
+      );
     }
     assert.deepEqual([...modes].sort(), ['queue', 'sidebar', 'single-column', 'split', 'stepper']);
   });
@@ -155,9 +179,13 @@ describe('prioritizer + layout spec', () => {
     const calm = engine.compose({ intent: 'overview', signals });
     const hot = engine.compose({
       intent: 'overview',
-      signals: { ...signals, urgency: { level: 1, tags: ['incident', 'failures'], reason: 'failure spike' } },
+      signals: {
+        ...signals,
+        urgency: { level: 1, tags: ['incident', 'failures'], reason: 'failure spike' },
+      },
     });
-    const rank = (spec: LayoutSpec, id: string) => spec.explain.scores.findIndex((s) => s.widgetId === id);
+    const rank = (spec: LayoutSpec, id: string) =>
+      spec.explain.scores.findIndex((s) => s.widgetId === id);
     assert.ok(rank(hot, 'failure-rate') < rank(calm, 'failure-rate'));
   });
 
@@ -190,7 +218,11 @@ describe('prioritizer + layout spec', () => {
 describe('preference learning', () => {
   const signals = defaultSignals();
   it('hide moves a widget to the tray; pin forces it into the workspace', () => {
-    let prefs = applyFeedback(emptyModel(), { type: 'hide', intent: 'investigate', widgetId: 'failure-heatmap' });
+    let prefs = applyFeedback(emptyModel(), {
+      type: 'hide',
+      intent: 'investigate',
+      widgetId: 'failure-heatmap',
+    });
     prefs = applyFeedback(prefs, { type: 'pin', intent: 'investigate', widgetId: 'top-merchants' });
     const spec = engine.compose({ intent: 'investigate', signals, prefs });
     assert.ok(!visibleIds(spec).includes('failure-heatmap'));
@@ -200,9 +232,14 @@ describe('preference learning', () => {
 
   it('demote measurably lowers future scores; forget() restores them', () => {
     const base = engine.compose({ intent: 'overview', signals });
-    let prefs = applyFeedback(emptyModel(), { type: 'demote', intent: 'overview', widgetId: 'volume-trend' });
+    let prefs = applyFeedback(emptyModel(), {
+      type: 'demote',
+      intent: 'overview',
+      widgetId: 'volume-trend',
+    });
     const after = engine.compose({ intent: 'overview', signals, prefs });
-    const score = (s: LayoutSpec) => s.explain.scores.find((x) => x.widgetId === 'volume-trend')!.total;
+    const score = (s: LayoutSpec) =>
+      s.explain.scores.find((x) => x.widgetId === 'volume-trend')!.total;
     assert.ok(score(after) < score(base) * 0.7);
     prefs = forget(prefs, 'weight|overview|volume-trend');
     assert.equal(score(engine.compose({ intent: 'overview', signals, prefs })), score(base));
@@ -213,13 +250,26 @@ describe('preference learning', () => {
     const zone = base.zones[1]!.components.map((c) => c.widgetId);
     const reversed = [...zone].reverse();
     const scores = Object.fromEntries(base.explain.scores.map((s) => [s.widgetId, s.total]));
-    const prefs = applyFeedback(emptyModel(), { type: 'reorder', intent: 'investigate', order: reversed, scores });
+    const prefs = applyFeedback(emptyModel(), {
+      type: 'reorder',
+      intent: 'investigate',
+      order: reversed,
+      scores,
+    });
     const after = engine.compose({ intent: 'investigate', signals, prefs });
-    assert.deepEqual(after.zones[1]!.components.map((c) => c.widgetId), reversed);
+    assert.deepEqual(
+      after.zones[1]!.components.map((c) => c.widgetId),
+      reversed,
+    );
   });
 
   it('thumbs down lowers the primary widgets and records the vote', () => {
-    const prefs = applyFeedback(emptyModel(), { type: 'thumb', intent: 'overview', up: false, primary: ['kpi-latency'] });
+    const prefs = applyFeedback(emptyModel(), {
+      type: 'thumb',
+      intent: 'overview',
+      up: false,
+      primary: ['kpi-latency'],
+    });
     assert.ok((prefs.weights.overview?.['kpi-latency'] ?? 0) < 0);
     assert.deepEqual(prefs.votes.overview, { up: 0, down: 1 });
     assert.ok(describeModel(prefs, paymentsDomain).length >= 2);
@@ -227,7 +277,12 @@ describe('preference learning', () => {
 
   it('implicit interactions are capped', () => {
     let prefs = emptyModel();
-    for (let i = 0; i < 50; i++) prefs = applyFeedback(prefs, { type: 'interaction', intent: 'overview', widgetId: 'city-split' });
+    for (let i = 0; i < 50; i++)
+      prefs = applyFeedback(prefs, {
+        type: 'interaction',
+        intent: 'overview',
+        widgetId: 'city-split',
+      });
     assert.ok((prefs.weights.overview?.['city-split'] ?? 0) <= 0.4 + 1e-9);
   });
 
@@ -239,7 +294,10 @@ describe('preference learning', () => {
 
 describe('implicit intent from behaviour', () => {
   it('suggests investigating after repeated drilling into failure widgets', () => {
-    const history = ['failed-txns', 'error-codes', 'failure-heatmap'].map((widgetId, i) => ({ widgetId, at: NOW - i * 5000 }));
+    const history = ['failed-txns', 'error-codes', 'failure-heatmap'].map((widgetId, i) => ({
+      widgetId,
+      at: NOW - i * 5000,
+    }));
     const s = inferFromBehaviour(history, paymentsDomain, 'overview', NOW);
     assert.equal(s?.intent, 'investigate');
   });

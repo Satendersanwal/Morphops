@@ -53,7 +53,9 @@ export function buildLexicon(synonyms: Record<string, string[]>): Lexicon {
     for (const v of [key, ...variants]) {
       const n = normalize(v);
       if (n.includes(' ')) phrases.push([n, canonical]);
-      else for (const form of [n, `${n}s`, `${n}es`, `${n}ed`, `${n}ing`]) tokens.set(stem(form), canonical);
+      else
+        for (const form of [n, `${n}s`, `${n}es`, `${n}ed`, `${n}ing`])
+          tokens.set(stem(form), canonical);
     }
   }
   phrases.sort((a, b) => b[0].length - a[0].length);

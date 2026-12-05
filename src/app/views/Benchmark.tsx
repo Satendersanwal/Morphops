@@ -10,13 +10,27 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { rootCause } from '../../data/analytics.ts';
 import { ALL_BANKS } from '../../data/generate.ts';
-import { ERROR_CODES, MINUTE, bankLabel, errorLabel, merchantLabel, methodLabel, type Txn } from '../../data/model.ts';
+import {
+  ERROR_CODES,
+  MINUTE,
+  bankLabel,
+  errorLabel,
+  merchantLabel,
+  methodLabel,
+  type Txn,
+} from '../../data/model.ts';
 import { METHODS } from '../../domains/payments/config.ts';
 import { Icon } from '../components/Icon.tsx';
 import { createStore, useStore } from '../lib/store.ts';
 import { clsx, num, pct } from '../lib/format.ts';
 import { navigate } from '../lib/router.ts';
-import { FailureRate, KpiFailed, KpiSuccess, KpiVolume, VolumeTrend } from '../widgets/overview.tsx';
+import {
+  FailureRate,
+  KpiFailed,
+  KpiSuccess,
+  KpiVolume,
+  VolumeTrend,
+} from '../widgets/overview.tsx';
 import { useData, type DataCtx } from '../lib/derive.ts';
 import { initData, morph, setSim, store, useApp, type Incident } from '../state.ts';
 import { Console } from './Console.tsx';
@@ -40,7 +54,12 @@ interface BenchState {
   arena: Mode | null;
 }
 
-const bench = createStore<BenchState>({ active: null, counts: { actions: 0, keystrokes: 0, navigations: 0 }, runs: [], arena: null });
+const bench = createStore<BenchState>({
+  active: null,
+  counts: { actions: 0, keystrokes: 0, navigations: 0 },
+  runs: [],
+  arena: null,
+});
 const useBench = <S,>(sel: (s: BenchState) => S) => useStore(bench, sel);
 
 const BENCH_MINUTE = 15 * 60 + 10; // the spike is underway at 15:10 IST
@@ -60,7 +79,10 @@ function isCorrect(inc: Incident): boolean {
   const rc = rootCause(s.ds, {}, s.simNow);
   const d = rc.top?.dims;
   if (!d) return false;
-  return (!d.bank || inc.segment.includes(bankLabel(d.bank))) && (!d.method || inc.segment.includes(methodLabel(d.method)));
+  return (
+    (!d.bank || inc.segment.includes(bankLabel(d.bank))) &&
+    (!d.method || inc.segment.includes(methodLabel(d.method)))
+  );
 }
 
 function prepare(mode: Mode) {
@@ -68,8 +90,23 @@ function prepare(mode: Mode) {
   const s = store.get();
   const dayStart = s.ds?.dayStart ?? 0;
   setSim({ jumpTo: dayStart + BENCH_MINUTE * MINUTE, paused: true });
-  store.set({ incidents: [], notified: [], retried: {}, bannerDismissedAt: null, inspector: null, paletteOpen: false, devicePreview: 'auto' });
-  morph({ intent: 'overview', modifiers: [], entities: [], trigger: 'nav', label: 'Benchmark reset', silent: true });
+  store.set({
+    incidents: [],
+    notified: [],
+    retried: {},
+    bannerDismissedAt: null,
+    inspector: null,
+    paletteOpen: false,
+    devicePreview: 'auto',
+  });
+  morph({
+    intent: 'overview',
+    modifiers: [],
+    entities: [],
+    trigger: 'nav',
+    label: 'Benchmark reset',
+    silent: true,
+  });
   bench.set({ arena: mode, active: null, counts: { actions: 0, keystrokes: 0, navigations: 0 } });
 }
 
@@ -81,7 +118,14 @@ function start(mode: Mode, by: 'robot' | 'you') {
 function finish(correct: boolean) {
   const s = bench.get();
   if (!s.active) return;
-  const run: Run = { id: ++runSeq, mode: s.active.mode, by: s.active.by, ...s.counts, ms: performance.now() - s.active.started, correct };
+  const run: Run = {
+    id: ++runSeq,
+    mode: s.active.mode,
+    by: s.active.by,
+    ...s.counts,
+    ms: performance.now() - s.active.started,
+    correct,
+  };
   bench.set({ active: null, runs: [run, ...s.runs].slice(0, 12) });
 }
 
@@ -90,7 +134,10 @@ function finish(correct: boolean) {
 // ---------------------------------------------------------------------------------------------
 
 const PACE = 600;
-const wait = (ms: number, t: number) => new Promise<void>((res, rej) => setTimeout(() => (t === robotToken ? res() : rej(new Error('stopped'))), ms));
+const wait = (ms: number, t: number) =>
+  new Promise<void>((res, rej) =>
+    setTimeout(() => (t === robotToken ? res() : rej(new Error('stopped'))), ms),
+  );
 
 async function el<T extends HTMLElement>(sel: string, t: number): Promise<T> {
   for (let i = 0; i < 40; i++) {
@@ -113,18 +160,25 @@ async function choose(sel: string, value: string, t: number) {
   await wait(PACE, t);
 }
 
-async function type(sel: string, text: string, t: number) {
-  const input = await el<HTMLInputElement>(sel, t);
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-  for (let i = 1; i <= text.length; i++) {
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: text[i - 1], bubbles: true }));
-    setter.call(input, text.slice(0, i));
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    await wait(25, t);
-  }
-  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  await wait(PACE, t);
-}
+const SCRIPTS: Record<Mode, string[]> = {
+  static: [
+    'Analytics tab',
+    'Group by bank',
+    'Then by method',
+    'Then by error code',
+    'Incidents tab',
+    'Pick bank',
+    'Pick method',
+    'Pick error code',
+    'Create',
+  ],
+  morph: [
+    'Accept the incident banner',
+    'Step 2: Root cause',
+    'Step 4: Resolution',
+    'Mark incident',
+  ],
+};
 
 async function robot(mode: Mode) {
   const t = ++robotToken;
@@ -135,19 +189,21 @@ async function robot(mode: Mode) {
   const d = rc?.top?.dims ?? {};
   try {
     if (mode === 'static') {
-      // The robot already knows the answer; a human would still have to read and compare tables.
+      // The minimal path a person needs to *see* the evidence the incident form asks for
+      // (bank, method, error code). The robot knows the answer; a human would also have to read
+      // and compare the tables, so this is a lower bound for the static dashboard.
       await click('[data-bench="tab-analytics"]', t);
       await choose('[data-bench="group1"]', 'bank', t);
       await choose('[data-bench="group2"]', 'method', t);
+      await choose('[data-bench="group2"]', 'errorCode', t);
       await click('[data-bench="tab-incidents"]', t);
       await choose('[data-bench="inc-bank"]', d.bank ?? 'HDFC', t);
       await choose('[data-bench="inc-method"]', d.method ?? 'UPI', t);
       await choose('[data-bench="inc-error"]', d.errorCode ?? 'TIMEOUT_REMITTER_BANK', t);
       await click('[data-bench="inc-create"]', t);
-    } else {
-      await click('[data-bench="cmd"]', t);
-      await type('.palette input', "investigate today's failed transactions", t);
-      await wait(800, t);
+    } else if (mode === 'morph') {
+      // Accept the live-incident suggestion, read the computed root cause, act.
+      await click('[data-bench="banner-morph"]', t);
       await click('.stepper__step:nth-child(2) button', t);
       await click('.stepper__step:nth-child(4) button', t);
       await click('[data-bench="mark-incident"]', t);
@@ -162,7 +218,12 @@ async function robot(mode: Mode) {
 // ---------------------------------------------------------------------------------------------
 
 type Tab = 'overview' | 'transactions' | 'analytics' | 'incidents';
-const DIM_LABEL: Record<string, (k: string) => string> = { bank: bankLabel, method: methodLabel, merchant: merchantLabel, errorCode: errorLabel };
+const DIM_LABEL: Record<string, (k: string) => string> = {
+  bank: bankLabel,
+  method: methodLabel,
+  merchant: merchantLabel,
+  errorCode: errorLabel,
+};
 
 function StaticDashboard({ data }: { data: DataCtx }) {
   const [tab, setTab] = useState<Tab>('overview');
@@ -176,12 +237,16 @@ function StaticDashboard({ data }: { data: DataCtx }) {
   };
   const failed = data.rows.filter((r) => r.status === 'failed');
   const groups = useMemo(() => {
-    const key = (t: Txn, d: string) => (d === 'errorCode' ? t.errorCode ?? '?' : String(t[d as 'bank']));
+    const key = (t: Txn, d: string) =>
+      d === 'errorCode' ? (t.errorCode ?? '?') : String(t[d as 'bank']);
     const m = new Map<string, { label: string; n: number; f: number }>();
     for (const t of data.rows) {
       const k1 = key(t, g1);
       const k = g2 === 'none' ? k1 : `${k1}|${key(t, g2)}`;
-      const label = g2 === 'none' ? DIM_LABEL[g1]!(k1) : `${DIM_LABEL[g1]!(k1)} × ${DIM_LABEL[g2]!(key(t, g2))}`;
+      const label =
+        g2 === 'none'
+          ? DIM_LABEL[g1]!(k1)
+          : `${DIM_LABEL[g1]!(k1)} × ${DIM_LABEL[g2]!(key(t, g2))}`;
       const r = m.get(k) ?? { label, n: 0, f: 0 };
       r.n += 1;
       if (t.status === 'failed') r.f += 1;
@@ -211,7 +276,15 @@ function StaticDashboard({ data }: { data: DataCtx }) {
     <div className="static">
       <div className="static__tabs" role="tablist" aria-label="Static dashboard">
         {TABS.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} className={clsx('tab', tab === t && 'is-active')} onClick={() => go(t)} data-bench={`tab-${t}`}>
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            className={clsx('tab', tab === t && 'is-active')}
+            onClick={() => go(t)}
+            data-bench={`tab-${t}`}
+          >
             {t[0]!.toUpperCase() + t.slice(1)}
           </button>
         ))}
@@ -244,12 +317,20 @@ function StaticDashboard({ data }: { data: DataCtx }) {
           <div className="toolbar">
             <label className="select">
               Status{' '}
-              <select value={status} onChange={(e: ChangeEvent<HTMLSelectElement>) => setStatus(e.target.value as 'all' | 'failed')} data-bench="status">
+              <select
+                value={status}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                  setStatus(e.target.value as 'all' | 'failed')
+                }
+                data-bench="status"
+              >
                 <option value="all">All</option>
                 <option value="failed">Failed</option>
               </select>
             </label>
-            <span className="muted">{num(status === 'failed' ? failed.length : data.rows.length)} rows · showing 40</span>
+            <span className="muted">
+              {num(status === 'failed' ? failed.length : data.rows.length)} rows · showing 40
+            </span>
           </div>
           <table className="table table--dense">
             <thead>
@@ -283,7 +364,11 @@ function StaticDashboard({ data }: { data: DataCtx }) {
           <div className="toolbar">
             <label className="select">
               Group failures by{' '}
-              <select value={g1} onChange={(e: ChangeEvent<HTMLSelectElement>) => setG1(e.target.value)} data-bench="group1">
+              <select
+                value={g1}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) => setG1(e.target.value)}
+                data-bench="group1"
+              >
                 {Object.keys(DIM_LABEL).map((d) => (
                   <option key={d} value={d}>
                     {d}
@@ -293,7 +378,11 @@ function StaticDashboard({ data }: { data: DataCtx }) {
             </label>
             <label className="select">
               then by{' '}
-              <select value={g2} onChange={(e: ChangeEvent<HTMLSelectElement>) => setG2(e.target.value)} data-bench="group2">
+              <select
+                value={g2}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) => setG2(e.target.value)}
+                data-bench="group2"
+              >
                 <option value="none">none</option>
                 {Object.keys(DIM_LABEL).map((d) => (
                   <option key={d} value={d}>
@@ -323,7 +412,10 @@ function StaticDashboard({ data }: { data: DataCtx }) {
               ))}
             </tbody>
           </table>
-          <p className="hint">A typical dashboard: you pick dimensions and compare numbers yourself; there is no baseline or significance test.</p>
+          <p className="hint">
+            A typical dashboard: you pick dimensions and compare numbers yourself; there is no
+            baseline or significance test.
+          </p>
         </section>
       )}
       {tab === 'incidents' && (
@@ -331,7 +423,13 @@ function StaticDashboard({ data }: { data: DataCtx }) {
           <h3 className="card__title static__title">Create incident</h3>
           <label className="select">
             Bank
-            <select value={form.bank} onChange={(e: ChangeEvent<HTMLSelectElement>) => setForm({ ...form, bank: e.target.value })} data-bench="inc-bank">
+            <select
+              value={form.bank}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setForm({ ...form, bank: e.target.value })
+              }
+              data-bench="inc-bank"
+            >
               <option value="">Choose…</option>
               {ALL_BANKS.map((b) => (
                 <option key={b} value={b}>
@@ -342,7 +440,13 @@ function StaticDashboard({ data }: { data: DataCtx }) {
           </label>
           <label className="select">
             Method
-            <select value={form.method} onChange={(e: ChangeEvent<HTMLSelectElement>) => setForm({ ...form, method: e.target.value })} data-bench="inc-method">
+            <select
+              value={form.method}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setForm({ ...form, method: e.target.value })
+              }
+              data-bench="inc-method"
+            >
               <option value="">Choose…</option>
               {METHODS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -353,7 +457,13 @@ function StaticDashboard({ data }: { data: DataCtx }) {
           </label>
           <label className="select">
             Error
-            <select value={form.error} onChange={(e: ChangeEvent<HTMLSelectElement>) => setForm({ ...form, error: e.target.value })} data-bench="inc-error">
+            <select
+              value={form.error}
+              onChange={(e: ChangeEvent<HTMLSelectElement>) =>
+                setForm({ ...form, error: e.target.value })
+              }
+              data-bench="inc-error"
+            >
               <option value="">Any</option>
               {Object.keys(ERROR_CODES).map((c) => (
                 <option key={c} value={c}>
@@ -362,7 +472,13 @@ function StaticDashboard({ data }: { data: DataCtx }) {
               ))}
             </select>
           </label>
-          <button type="button" className="btn btn--primary" onClick={create} disabled={!form.bank || !form.method} data-bench="inc-create">
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={create}
+            disabled={!form.bank || !form.method}
+            data-bench="inc-create"
+          >
             Create incident
           </button>
         </section>
@@ -400,7 +516,8 @@ function useInstrumentation(arena: HTMLElement | null) {
       const key = `${s.spec.id}|${s.activeStep}`;
       if (key !== last && bench.get().active?.mode === 'morph') bump('navigations');
       last = key;
-      if (s.incidents.length > lastIncidents && bench.get().active) finish(isCorrect(s.incidents[0]!));
+      if (s.incidents.length > lastIncidents && bench.get().active)
+        finish(isCorrect(s.incidents[0]!));
       lastIncidents = s.incidents.length;
     });
     return () => {
@@ -421,9 +538,16 @@ function median(xs: number[]) {
 function Results() {
   const runs = useBench((s) => s.runs);
   const ok = runs.filter((r) => r.correct);
-  const by = (m: Mode, k: keyof Pick<Run, 'actions' | 'navigations' | 'keystrokes' | 'ms'>) => median(ok.filter((r) => r.mode === m).map((r) => r[k]));
+  const by = (m: Mode, k: keyof Pick<Run, 'actions' | 'navigations' | 'keystrokes' | 'ms'>) =>
+    median(ok.filter((r) => r.mode === m).map((r) => r[k]));
   const has = (m: Mode) => ok.some((r) => r.mode === m);
-  const rows: Array<[string, keyof Pick<Run, 'actions' | 'navigations' | 'keystrokes' | 'ms'>, (v: number) => string]> = [
+  const rows: Array<
+    [
+      string,
+      keyof Pick<Run, 'actions' | 'navigations' | 'keystrokes' | 'ms'>,
+      (v: number) => string,
+    ]
+  > = [
     ['Actions (clicks, selects, submits)', 'actions', (v) => String(v)],
     ['Navigations (tabs, morphs, steps)', 'navigations', (v) => String(v)],
     ['Keystrokes', 'keystrokes', (v) => String(v)],
@@ -435,7 +559,10 @@ function Results() {
         Results <span className="muted">(median of correct runs this session)</span>
       </h2>
       {!has('static') || !has('morph') ? (
-        <p className="muted">Run both modes (robot or by hand) to see the comparison. Each number is counted by listeners on the arena — not estimated.</p>
+        <p className="muted">
+          Run both modes (robot or by hand) to see the comparison. Each number is counted by
+          listeners on the arena — not estimated.
+        </p>
       ) : (
         <table className="table">
           <thead>
@@ -455,7 +582,14 @@ function Results() {
                   <td>{label}</td>
                   <td className="num mono">{f(a)}</td>
                   <td className="num mono">{f(b)}</td>
-                  <td className={clsx('num mono', b < a ? 'tone-text-ok' : b > a ? 'tone-text-bad' : '')}>{a ? `${b <= a ? '−' : '+'}${Math.abs(Math.round(((b - a) / a) * 100))}%` : '—'}</td>
+                  <td
+                    className={clsx(
+                      'num mono',
+                      b < a ? 'tone-text-ok' : b > a ? 'tone-text-bad' : '',
+                    )}
+                  >
+                    {a ? `${b <= a ? '−' : '+'}${Math.abs(Math.round(((b - a) / a) * 100))}%` : '—'}
+                  </td>
                 </tr>
               );
             })}
@@ -488,12 +622,21 @@ function Results() {
                   <td className="num mono">{r.navigations}</td>
                   <td className="num mono">{r.keystrokes}</td>
                   <td className="num mono">{(r.ms / 1000).toFixed(1)} s</td>
-                  <td>{r.correct ? <span className="tag tag--ok">yes</span> : <span className="tag tag--bad">no</span>}</td>
+                  <td>
+                    {r.correct ? (
+                      <span className="tag tag--ok">yes</span>
+                    ) : (
+                      <span className="tag tag--bad">no</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="hint">Robot runs use a fixed pace of one action per {PACE} ms, so their times mostly reflect action count. Time your own runs for a human measure.</p>
+          <p className="hint">
+            Robot runs use a fixed pace of one action per {PACE} ms, so their times mostly reflect
+            action count. Time your own runs for a human measure.
+          </p>
         </>
       )}
     </section>
@@ -508,10 +651,14 @@ export function Benchmark() {
   const ref = useRef<HTMLDivElement | null>(null);
   const data = useData();
   const ds = useApp((s) => s.ds);
+  const version = useApp((s) => s.dataVersion);
+  const simNow = useApp((s) => s.simNow);
   useInstrumentation(arena);
   useEffect(() => {
     document.title = 'Benchmark · MorphOps';
     initData();
+    const day = store.get().ds?.dayStart;
+    if (day) setSim({ jumpTo: day + BENCH_MINUTE * MINUTE, paused: true });
     setArena(ref.current);
     return () => {
       robotToken += 1;
@@ -519,17 +666,28 @@ export function Benchmark() {
       setSim({ paused: false });
     };
   }, []);
-  const rc = useMemo(() => (ds ? rootCause(ds, {}, ds.dayStart + BENCH_MINUTE * MINUTE) : null), [ds]);
+  // Computed from the same data the runs use (clock frozen at 15:10).
+  const rc = useMemo(
+    () => (ds && simNow >= ds.dayStart + BENCH_MINUTE * MINUTE ? rootCause(ds, {}, simNow) : null),
+    [ds, version, simNow],
+  );
   const expected = rc?.top ? `${rc.top.label}` : 'computing…';
   return (
     <div className="bench">
       <header className="landing__nav">
-        <a className="brand" href="/" onClick={(e: { preventDefault(): void }) => (e.preventDefault(), navigate('/'))}>
+        <a
+          className="brand"
+          href="/"
+          onClick={(e: { preventDefault(): void }) => (e.preventDefault(), navigate('/'))}
+        >
           <span className="brand__mark" aria-hidden="true" />
           <span className="brand__name">MorphOps</span>
         </a>
         <nav aria-label="Main">
-          <a href="/console" onClick={(e: { preventDefault(): void }) => (e.preventDefault(), navigate('/console'))}>
+          <a
+            href="/console"
+            onClick={(e: { preventDefault(): void }) => (e.preventDefault(), navigate('/console'))}
+          >
             Console
           </a>
         </nav>
@@ -538,19 +696,35 @@ export function Benchmark() {
         <p className="eyebrow mono">Measured live in your browser</p>
         <h1>Same task. Two interfaces.</h1>
         <p className="lede">
-          <b>Task:</b> find the root cause of today’s failure spike and record it as an incident. The clock is frozen at 15:10 IST so both modes see identical data. The computed answer is{' '}
+          <b>Task:</b> find the root cause of today’s failure spike and record it as an incident.
+          The clock is frozen at 15:10 IST so both modes see identical data. The computed answer is{' '}
           <b>{expected}</b>.
         </p>
         <div className="bench__lanes">
           {(['static', 'morph'] as Mode[]).map((m) => (
             <div key={m} className={clsx('lane', arenaMode === m && 'is-active')}>
               <h2>{m === 'static' ? 'Static dashboard' : 'MorphOps'}</h2>
-              <p className="muted">{m === 'static' ? 'Fixed tabs: Overview · Transactions · Analytics · Incidents.' : 'The adaptive console. Morph with a sentence, follow the steps.'}</p>
+              <p className="muted">
+                {m === 'static'
+                  ? 'Fixed tabs: Overview · Transactions · Analytics · Incidents.'
+                  : 'The adaptive console. Morph from the live banner or with a sentence (⌘K).'}
+              </p>
+              <p className="hint">Robot path: {SCRIPTS[m].join(' → ')}</p>
               <div className="lane__actions">
-                <button type="button" className="btn btn--primary btn--sm" onClick={() => void robot(m)} disabled={Boolean(active)}>
+                <button
+                  type="button"
+                  className="btn btn--primary btn--sm"
+                  onClick={() => void robot(m)}
+                  disabled={Boolean(active)}
+                >
                   <Icon name="play" size={14} /> Run robot
                 </button>
-                <button type="button" className="btn btn--sm" onClick={() => start(m, 'you')} disabled={Boolean(active)}>
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  onClick={() => start(m, 'you')}
+                  disabled={Boolean(active)}
+                >
                   Try it yourself
                 </button>
               </div>
@@ -559,15 +733,25 @@ export function Benchmark() {
         </div>
         {active && (
           <p className="bench__live mono" role="status">
-            ● Recording {active.mode === 'static' ? 'static' : 'MorphOps'} run by {active.by} — actions {counts.actions} · navigations {counts.navigations} · keystrokes {counts.keystrokes}
-            <button type="button" className="btn btn--sm btn--ghost" onClick={() => (robotToken++, finish(false))}>
+            ● Recording {active.mode === 'static' ? 'static' : 'MorphOps'} run by {active.by} —
+            actions {counts.actions} · navigations {counts.navigations} · keystrokes{' '}
+            {counts.keystrokes}
+            <button
+              type="button"
+              className="btn btn--sm btn--ghost"
+              onClick={() => (robotToken++, finish(false))}
+            >
               Stop
             </button>
           </p>
         )}
       </section>
       <Results />
-      <div className={clsx('arena', !arenaMode && 'is-empty')} ref={ref} aria-label="Benchmark arena">
+      <div
+        className={clsx('arena', !arenaMode && 'is-empty')}
+        ref={ref}
+        aria-label="Benchmark arena"
+      >
         {!arenaMode && <p className="muted">Start a run to load an interface here.</p>}
         {arenaMode === 'static' && data && <StaticDashboard data={data} />}
         {arenaMode === 'morph' && <Console />}

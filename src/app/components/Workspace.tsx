@@ -15,7 +15,10 @@ import { Icon } from './Icon.tsx';
 
 const meta = (id: string) => paymentsDomain.widgets.find((w) => w.id === id)!;
 
-class WidgetBoundary extends Component<{ children?: ReactNode; title: string }, { error: string | null }> {
+class WidgetBoundary extends Component<
+  { children?: ReactNode; title: string },
+  { error: string | null }
+> {
   constructor(props: { children?: ReactNode; title: string }) {
     super(props);
     this.state = { error: null };
@@ -32,7 +35,11 @@ class WidgetBoundary extends Component<{ children?: ReactNode; title: string }, 
         <div className="error-state" role="alert">
           <b>{this.props.title} couldn’t render.</b>
           <span className="muted">{this.state.error}</span>
-          <button type="button" className="btn btn--sm" onClick={() => this.setState({ error: null })}>
+          <button
+            type="button"
+            className="btn btn--sm"
+            onClick={() => this.setState({ error: null })}
+          >
             Try again
           </button>
         </div>
@@ -43,7 +50,17 @@ class WidgetBoundary extends Component<{ children?: ReactNode; title: string }, 
 
 let dragging: { id: string; zone: string } | null = null;
 
-function WidgetCard({ c, zone, data, spec }: { c: SpecComponent; zone: ZoneSpec; data: DataCtx; spec: LayoutSpec }) {
+function WidgetCard({
+  c,
+  zone,
+  data,
+  spec,
+}: {
+  c: SpecComponent;
+  zone: ZoneSpec;
+  data: DataCtx;
+  spec: LayoutSpec;
+}) {
   const m = meta(c.widgetId);
   const Body = WIDGETS[c.widgetId];
   const [over, setOver] = useState(false);
@@ -59,7 +76,10 @@ function WidgetCard({ c, zone, data, spec }: { c: SpecComponent; zone: ZoneSpec;
     const ids = zone.components.map((x) => x.widgetId).filter((x) => x !== dragging!.id);
     ids.splice(ids.indexOf(c.widgetId), 0, dragging.id);
     const scores = Object.fromEntries(spec.explain.scores.map((s) => [s.widgetId, s.total]));
-    feedback({ type: 'reorder', intent, order: ids, scores }, { toast: `Learned your order for ${zone.label}.` });
+    feedback(
+      { type: 'reorder', intent, order: ids, scores },
+      { toast: `Learned your order for ${zone.label}.` },
+    );
     dragging = null;
   };
   return (
@@ -98,10 +118,32 @@ function WidgetCard({ c, zone, data, spec }: { c: SpecComponent; zone: ZoneSpec;
         </h3>
         {c.pinned && <span className="tag tag--accent">pinned</span>}
         <div className="card__actions" role="group" aria-label={`${m.title} layout feedback`}>
-          <button type="button" className="iconbtn" title="Promote (learned)" aria-label={`Promote ${m.title}`} onClick={() => feedback({ type: 'promote', intent, widgetId: c.widgetId }, { toast: `Promoted “${m.title}”.` })}>
+          <button
+            type="button"
+            className="iconbtn"
+            title="Promote (learned)"
+            aria-label={`Promote ${m.title}`}
+            onClick={() =>
+              feedback(
+                { type: 'promote', intent, widgetId: c.widgetId },
+                { toast: `Promoted “${m.title}”.` },
+              )
+            }
+          >
             <Icon name="up" size={15} />
           </button>
-          <button type="button" className="iconbtn" title="Demote (learned)" aria-label={`Demote ${m.title}`} onClick={() => feedback({ type: 'demote', intent, widgetId: c.widgetId }, { toast: `Demoted “${m.title}”.` })}>
+          <button
+            type="button"
+            className="iconbtn"
+            title="Demote (learned)"
+            aria-label={`Demote ${m.title}`}
+            onClick={() =>
+              feedback(
+                { type: 'demote', intent, widgetId: c.widgetId },
+                { toast: `Demoted “${m.title}”.` },
+              )
+            }
+          >
             <Icon name="down" size={15} />
           </button>
           <button
@@ -110,17 +152,43 @@ function WidgetCard({ c, zone, data, spec }: { c: SpecComponent; zone: ZoneSpec;
             title={c.pinned ? 'Unpin' : 'Pin to this task'}
             aria-pressed={c.pinned}
             aria-label={`${c.pinned ? 'Unpin' : 'Pin'} ${m.title}`}
-            onClick={() => feedback({ type: c.pinned ? 'unpin' : 'pin', intent, widgetId: c.widgetId }, { toast: c.pinned ? `Unpinned “${m.title}”.` : `Pinned “${m.title}” to ${spec.intentLabel}.` })}
+            onClick={() =>
+              feedback(
+                { type: c.pinned ? 'unpin' : 'pin', intent, widgetId: c.widgetId },
+                {
+                  toast: c.pinned
+                    ? `Unpinned “${m.title}”.`
+                    : `Pinned “${m.title}” to ${spec.intentLabel}.`,
+                },
+              )
+            }
           >
             <Icon name="pin" size={15} />
           </button>
-          <button type="button" className="iconbtn" title="Hide for this task" aria-label={`Hide ${m.title}`} onClick={() => feedback({ type: 'hide', intent, widgetId: c.widgetId }, { toast: `Moved “${m.title}” to the tray for ${spec.intentLabel}.` })}>
+          <button
+            type="button"
+            className="iconbtn"
+            title="Hide for this task"
+            aria-label={`Hide ${m.title}`}
+            onClick={() =>
+              feedback(
+                { type: 'hide', intent, widgetId: c.widgetId },
+                { toast: `Moved “${m.title}” to the tray for ${spec.intentLabel}.` },
+              )
+            }
+          >
             <Icon name="eyeOff" size={15} />
           </button>
         </div>
       </header>
       <div className="card__body">
-        <WidgetBoundary title={m.title}>{Body ? <Body variant={c.variant} data={data} /> : <p className="empty">Unknown widget.</p>}</WidgetBoundary>
+        <WidgetBoundary title={m.title}>
+          {Body ? (
+            <Body variant={c.variant} data={data} />
+          ) : (
+            <p className="empty">Unknown widget.</p>
+          )}
+        </WidgetBoundary>
       </div>
     </section>
   );
@@ -148,7 +216,12 @@ function Tray({ spec }: { spec: LayoutSpec }) {
   if (!spec.tray.length) return null;
   return (
     <section className="tray" data-morph-tray aria-label="More panels">
-      <button type="button" className="tray__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className="tray__toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
         <Icon name="tray" size={16} /> More panels <span className="tag">{spec.tray.length}</span>
         <span className="muted tray__hint">ranked lower for this task — nothing is deleted</span>
       </button>
@@ -159,10 +232,22 @@ function Tray({ spec }: { spec: LayoutSpec }) {
               <button
                 type="button"
                 className={clsx('chip', t.hidden && 'is-hidden')}
-                title={t.hidden ? 'Hidden by you — click to bring it back' : 'Pin into this workspace'}
-                onClick={() => feedback({ type: t.hidden ? 'unhide' : 'pin', intent: spec.intent, widgetId: t.widgetId }, { toast: `${t.hidden ? 'Restored' : 'Pinned'} “${meta(t.widgetId).title}”.` })}
+                title={
+                  t.hidden ? 'Hidden by you — click to bring it back' : 'Pin into this workspace'
+                }
+                onClick={() =>
+                  feedback(
+                    {
+                      type: t.hidden ? 'unhide' : 'pin',
+                      intent: spec.intent,
+                      widgetId: t.widgetId,
+                    },
+                    { toast: `${t.hidden ? 'Restored' : 'Pinned'} “${meta(t.widgetId).title}”.` },
+                  )
+                }
               >
-                {t.hidden && <Icon name="eyeOff" size={13} />} {meta(t.widgetId).title} <span className="mono muted">{t.score.toFixed(2)}</span>
+                {t.hidden && <Icon name="eyeOff" size={13} />} {meta(t.widgetId).title}{' '}
+                <span className="mono muted">{t.score.toFixed(2)}</span>
               </button>
             </li>
           ))}
@@ -191,7 +276,11 @@ function SideNav({ spec }: { spec: LayoutSpec }) {
       <ul>
         {TASKS.filter((t) => t.id !== spec.intent).map((t) => (
           <li key={t.id}>
-            <button type="button" className="sidenav__link" onClick={() => morph({ intent: t.id, entities: [], trigger: 'nav', label: t.label })}>
+            <button
+              type="button"
+              className="sidenav__link"
+              onClick={() => morph({ intent: t.id, entities: [], trigger: 'nav', label: t.label })}
+            >
               {t.label}
             </button>
           </li>
@@ -205,9 +294,18 @@ function Stepper({ spec, active }: { spec: LayoutSpec; active: number }) {
   return (
     <ol className="stepper" aria-label="Workflow">
       {spec.navigation.items.map((it, i) => (
-        <li key={it.id} className={clsx('stepper__step', i === active && 'is-active', i < active && 'is-done')}>
-          <button type="button" onClick={() => setStep(i)} aria-current={i === active ? 'step' : undefined}>
-            <span className="stepper__n mono">{i < active ? <Icon name="check" size={13} /> : i + 1}</span>
+        <li
+          key={it.id}
+          className={clsx('stepper__step', i === active && 'is-active', i < active && 'is-done')}
+        >
+          <button
+            type="button"
+            onClick={() => setStep(i)}
+            aria-current={i === active ? 'step' : undefined}
+          >
+            <span className="stepper__n mono">
+              {i < active ? <Icon name="check" size={13} /> : i + 1}
+            </span>
             <span className="stepper__label">{it.label}</span>
           </button>
         </li>
@@ -246,11 +344,22 @@ export function Workspace({ data }: { data: DataCtx }) {
           <ZoneGrid zone={z} data={data} spec={spec} />
         </section>
         <div className="stepper-nav">
-          <button type="button" className="btn" onClick={() => setStep(active - 1)} disabled={active === 0}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setStep(active - 1)}
+            disabled={active === 0}
+          >
             <Icon name="arrowLeft" size={16} /> Previous <kbd>[</kbd>
           </button>
-          <button type="button" className="btn btn--primary" onClick={() => setStep(active + 1)} disabled={active >= zones.length - 1}>
-            Next: {zones[active + 1]?.label ?? 'done'} <kbd>]</kbd> <Icon name="arrowRight" size={16} />
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={() => setStep(active + 1)}
+            disabled={active >= zones.length - 1}
+          >
+            Next: {zones[active + 1]?.label ?? 'done'} <kbd>]</kbd>{' '}
+            <Icon name="arrowRight" size={16} />
           </button>
         </div>
         <Tray spec={spec} />
@@ -311,7 +420,12 @@ export function Workspace({ data }: { data: DataCtx }) {
     return (
       <div className="ws ws--single">
         {zones.map((z) => (
-          <section key={z.id} className="zone" id={`zone-${z.id}`} aria-labelledby={`zone-t-${z.id}`}>
+          <section
+            key={z.id}
+            className="zone"
+            id={`zone-${z.id}`}
+            aria-labelledby={`zone-t-${z.id}`}
+          >
             <h2 className="zone__title" id={`zone-t-${z.id}`}>
               {z.label}
             </h2>
@@ -329,7 +443,12 @@ export function Workspace({ data }: { data: DataCtx }) {
       <SideNav spec={spec} />
       <div className="ws__main">
         {zones.map((z) => (
-          <section key={z.id} className="zone" id={`zone-${z.id}`} aria-labelledby={`zone-t-${z.id}`}>
+          <section
+            key={z.id}
+            className="zone"
+            id={`zone-${z.id}`}
+            aria-labelledby={`zone-t-${z.id}`}
+          >
             <h2 className="zone__title" id={`zone-t-${z.id}`}>
               {z.label}
             </h2>
@@ -341,4 +460,3 @@ export function Workspace({ data }: { data: DataCtx }) {
     </div>
   );
 }
-

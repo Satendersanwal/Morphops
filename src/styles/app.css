@@ -7,7 +7,8 @@
 :root {
   --font-display: 'Bricolage Grotesque', 'Inter Display', 'Inter', system-ui, sans-serif;
   --font-ui: 'IBM Plex Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-mono:
+    'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --font-scale: 1;
   --target: 32px;
@@ -1122,14 +1123,13 @@ input[type='checkbox']:not(.switch input) {
   border-top-style: dashed;
 }
 .live-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: block;
   font-size: 0.9em;
   color: var(--text-2);
 }
 .live-line .dot {
   background: var(--ok);
+  margin-right: 4px;
 }
 .live-line.is-bad .dot {
   background: var(--bad);
@@ -1322,7 +1322,10 @@ button.barlist__row {
 .vt__head,
 .vt__row {
   display: grid;
-  grid-template-columns: 54px minmax(110px, 1.2fr) minmax(90px, 1fr) minmax(90px, 1fr) 80px minmax(110px, 1.2fr);
+  grid-template-columns: 54px minmax(110px, 1.2fr) minmax(90px, 1fr) minmax(90px, 1fr) 80px minmax(
+      110px,
+      1.2fr
+    );
   gap: 8px;
   align-items: center;
   padding: 0 10px;
@@ -2087,7 +2090,7 @@ button.barlist__row {
   margin-bottom: 14px;
 }
 .hero h1 {
-  font-size: clamp(2.3rem, 5vw, 4rem);
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.02;
@@ -2219,6 +2222,7 @@ button.barlist__row {
 .mini__title {
   font-size: 0.78em;
   font-weight: 600;
+  padding-right: 30px;
 }
 .mini__bars {
   display: flex;
@@ -2378,6 +2382,10 @@ button.barlist__row {
 .arena .console {
   min-height: 0;
 }
+.arena .skip,
+.arena .console__foot {
+  display: none;
+}
 .arena .topbar {
   position: relative;
 }
@@ -2413,8 +2421,34 @@ button.barlist__row {
   max-width: 430px;
   margin: 0 auto;
 }
-.console[data-device='phone'] .ws-head__actions .btn {
+.console[data-device='phone'] .console__main {
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  min-height: calc(100vh - 61px);
+}
+.console[data-device='phone'] .ws-head__actions .btn,
+.console[data-device='phone'] .vt .hide-sm,
+.console[data-device='phone'] .stepper-nav kbd {
   display: none;
+}
+.console[data-device='phone'] .ws-head h1 {
+  font-size: 1.5em;
+}
+.console[data-device='phone'] .stepper__step {
+  min-width: 0;
+}
+.console[data-device='phone'] .stepper__label {
+  display: none;
+}
+.console[data-device='phone'] .stepper__step.is-active {
+  flex: 3;
+}
+.console[data-device='phone'] .stepper__step.is-active .stepper__label {
+  display: inline;
+}
+.console[data-device='phone'] .vt__head,
+.console[data-device='phone'] .vt__row {
+  grid-template-columns: 46px minmax(80px, 1fr) minmax(80px, 1fr) 70px minmax(80px, 1fr);
 }
 
 /* ---------- Responsive ---------- */

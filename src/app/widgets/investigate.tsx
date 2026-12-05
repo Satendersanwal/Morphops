@@ -1,10 +1,24 @@
 /** Investigation workflow widgets: failed table, root cause, heatmap, events, resolution, incidents. */
 import { useMemo, useRef, useState } from 'react';
 import type { UIEvent } from 'react';
-import { failureHeatmap, relatedEvents, rootCause, type RankedEvent, type RootCauseResult } from '../../data/analytics.ts';
+import {
+  failureHeatmap,
+  relatedEvents,
+  rootCause,
+  type RankedEvent,
+  type RootCauseResult,
+} from '../../data/analytics.ts';
 import { hashSeed } from '../../data/prng.ts';
 import { ALL_BANKS } from '../../data/generate.ts';
-import { MINUTE, bankLabel, errorLabel, fmtTime, merchantLabel, methodLabel, type Txn } from '../../data/model.ts';
+import {
+  MINUTE,
+  bankLabel,
+  errorLabel,
+  fmtTime,
+  merchantLabel,
+  methodLabel,
+  type Txn,
+} from '../../data/model.ts';
 import { Heatmap, Meter } from '../charts/Charts.tsx';
 import { Icon } from '../components/Icon.tsx';
 import type { DataCtx } from '../lib/derive.ts';
@@ -19,7 +33,13 @@ export function useRootCause(data: DataCtx): RootCauseResult {
 function inSegment(t: Txn, rc: RootCauseResult): boolean {
   const d = rc.top?.dims;
   if (!d) return false;
-  return (!d.bank || t.bank === d.bank) && (!d.method || t.method === d.method) && (!d.errorCode || t.errorCode === d.errorCode) && (!d.merchant || t.merchant === d.merchant) && (!d.city || t.city === d.city);
+  return (
+    (!d.bank || t.bank === d.bank) &&
+    (!d.method || t.method === d.method) &&
+    (!d.errorCode || t.errorCode === d.errorCode) &&
+    (!d.merchant || t.merchant === d.merchant) &&
+    (!d.city || t.city === d.city)
+  );
 }
 
 const ROW_H = 34;
@@ -27,18 +47,23 @@ const ROW_H = 34;
 export function FailedTxns({ data, variant }: WidgetProps) {
   const rc = useRootCause(data);
   const retried = useApp((s) => s.retried);
-  const failed = useMemo(() => data.rows.filter((t) => t.status === 'failed').sort((a, b) => b.ts - a.ts), [data.rows]);
+  const failed = useMemo(
+    () => data.rows.filter((t) => t.status === 'failed').sort((a, b) => b.ts - a.ts),
+    [data.rows],
+  );
   const [scrollTop, setScrollTop] = useState(0);
   const height = variant === 'expanded' ? 360 : 240;
   const start = Math.max(0, Math.floor(scrollTop / ROW_H) - 4);
   const end = Math.min(failed.length, start + Math.ceil(height / ROW_H) + 8);
   const ref = useRef<HTMLDivElement | null>(null);
-  if (!failed.length) return <p className="empty">No failed payments in scope. Try widening the time range.</p>;
+  if (!failed.length)
+    return <p className="empty">No failed payments in scope. Try widening the time range.</p>;
   return (
     <div className="stack">
       <div className="toolbar">
         <span className="muted">
-          <b className="mono">{num(failed.length)}</b> failed · {num(failed.filter((t) => inSegment(t, rc)).length)} in the anomalous segment
+          <b className="mono">{num(failed.length)}</b> failed ·{' '}
+          {num(failed.filter((t) => inSegment(t, rc)).length)} in the anomalous segment
         </span>
         <button
           type="button"
@@ -46,23 +71,47 @@ export function FailedTxns({ data, variant }: WidgetProps) {
           onClick={() =>
             downloadCsv(
               'failed-transactions.csv',
-              failed.map((t) => ({ id: t.id, time: fmtTime(t.ts), bank: t.bank, method: t.method, merchant: t.merchant, amount: t.amount, error: t.errorCode, latency_ms: t.latencyMs })),
+              failed.map((t) => ({
+                id: t.id,
+                time: fmtTime(t.ts),
+                bank: t.bank,
+                method: t.method,
+                merchant: t.merchant,
+                amount: t.amount,
+                error: t.errorCode,
+                latency_ms: t.latencyMs,
+              })),
             )
           }
         >
           <Icon name="download" size={15} /> CSV
         </button>
       </div>
-      <div className="vt" role="table" aria-label="Failed transactions" aria-rowcount={failed.length}>
+      <div
+        className="vt"
+        role="table"
+        aria-label="Failed transactions"
+        aria-rowcount={failed.length}
+      >
         <div className="vt__head" role="row">
           <span role="columnheader">Time</span>
           <span role="columnheader">Payment</span>
           <span role="columnheader">Bank · method</span>
-          <span role="columnheader" className="hide-sm">Merchant</span>
-          <span role="columnheader" className="num">Amount</span>
+          <span role="columnheader" className="hide-sm">
+            Merchant
+          </span>
+          <span role="columnheader" className="num">
+            Amount
+          </span>
           <span role="columnheader">Reason</span>
         </div>
-        <div className="vt__body" ref={ref} style={{ height }} onScroll={(e: UIEvent<HTMLDivElement>) => setScrollTop(e.currentTarget.scrollTop)} tabIndex={0}>
+        <div
+          className="vt__body"
+          ref={ref}
+          style={{ height }}
+          onScroll={(e: UIEvent<HTMLDivElement>) => setScrollTop(e.currentTarget.scrollTop)}
+          tabIndex={0}
+        >
           <div style={{ height: failed.length * ROW_H, position: 'relative' }}>
             {failed.slice(start, end).map((t, i) => (
               <div
@@ -79,7 +128,15 @@ export function FailedTxns({ data, variant }: WidgetProps) {
                 <span className="ellipsis hide-sm">{merchantLabel(t.merchant)}</span>
                 <span className="mono num">{inr(t.amount)}</span>
                 <span className="ellipsis">
-                  {retried[t.id] ? <span className={`tag ${retried[t.id] === 'recovered' ? 'tag--ok' : 'tag--warn'}`}>{retried[t.id]}</span> : errorLabel(t.errorCode)}
+                  {retried[t.id] ? (
+                    <span
+                      className={`tag ${retried[t.id] === 'recovered' ? 'tag--ok' : 'tag--warn'}`}
+                    >
+                      {retried[t.id]}
+                    </span>
+                  ) : (
+                    errorLabel(t.errorCode)
+                  )}
                 </span>
               </div>
             ))}
@@ -101,7 +158,12 @@ export function RootCause({ data, variant }: WidgetProps) {
         <div>
           <dt>Window</dt>
           <dd className="mono">
-            {fmtTime(rc.window.start)}–{fmtTime(rc.window.end)} {rc.window.detected ? <span className="tag tag--bad">auto-detected</span> : <span className="tag">from filters</span>}
+            {fmtTime(rc.window.start)}–{fmtTime(rc.window.end)}{' '}
+            {rc.window.detected ? (
+              <span className="tag tag--bad">auto-detected</span>
+            ) : (
+              <span className="tag">from filters</span>
+            )}
           </dd>
         </div>
         <div>
@@ -117,7 +179,9 @@ export function RootCause({ data, variant }: WidgetProps) {
       </dl>
       {rc.otherWindows.length > 0 && (
         <p className="hint">
-          Also anomalous today: {rc.otherWindows.map((w) => `${fmtTime(w.start)}–${fmtTime(w.end)}`).join(', ')} — ask e.g. “investigate failures between {fmtTime(rc.otherWindows[0]!.start)} and{' '}
+          Also anomalous today:{' '}
+          {rc.otherWindows.map((w) => `${fmtTime(w.start)}–${fmtTime(w.end)}`).join(', ')} — ask
+          e.g. “investigate failures between {fmtTime(rc.otherWindows[0]!.start)} and{' '}
           {fmtTime(rc.otherWindows[0]!.end)}”.
         </p>
       )}
@@ -127,11 +191,21 @@ export function RootCause({ data, variant }: WidgetProps) {
           <thead>
             <tr>
               <th scope="col">Segment</th>
-              <th scope="col" className="num">Failed</th>
-              <th scope="col" className="num">Rate</th>
-              <th scope="col" className="num hide-sm">Baseline</th>
-              <th scope="col" className="num">Lift</th>
-              <th scope="col" className="num hide-sm">z</th>
+              <th scope="col" className="num">
+                Failed
+              </th>
+              <th scope="col" className="num">
+                Rate
+              </th>
+              <th scope="col" className="num hide-sm">
+                Baseline
+              </th>
+              <th scope="col" className="num">
+                Lift
+              </th>
+              <th scope="col" className="num hide-sm">
+                z
+              </th>
               <th scope="col">Explains</th>
             </tr>
           </thead>
@@ -147,7 +221,11 @@ export function RootCause({ data, variant }: WidgetProps) {
                 <td className="num mono">{s.lift.toFixed(1)}×</td>
                 <td className="num mono hide-sm">{s.z.toFixed(1)}</td>
                 <td>
-                  <Meter value={s.share} label={`explains ${pct(s.share, 0)}`} tone={s === top ? 'bad' : 'accent'} />
+                  <Meter
+                    value={s.share}
+                    label={`explains ${pct(s.share, 0)}`}
+                    tone={s === top ? 'bad' : 'accent'}
+                  />
                 </td>
               </tr>
             ))}
@@ -162,16 +240,43 @@ export function RootCause({ data, variant }: WidgetProps) {
               className="btn btn--ghost btn--sm"
               onClick={() => {
                 const entities = [
-                  ...(top.dims.bank ? [{ type: 'bank', value: top.dims.bank, label: bankLabel(top.dims.bank), raw: top.dims.bank }] : []),
-                  ...(top.dims.method ? [{ type: 'method', value: top.dims.method, label: methodLabel(top.dims.method), raw: top.dims.method }] : []),
+                  ...(top.dims.bank
+                    ? [
+                        {
+                          type: 'bank',
+                          value: top.dims.bank,
+                          label: bankLabel(top.dims.bank),
+                          raw: top.dims.bank,
+                        },
+                      ]
+                    : []),
+                  ...(top.dims.method
+                    ? [
+                        {
+                          type: 'method',
+                          value: top.dims.method,
+                          label: methodLabel(top.dims.method),
+                          raw: top.dims.method,
+                        },
+                      ]
+                    : []),
                 ];
-                morph({ entities, trigger: 'nav', label: `Focused on ${top.label}`, keepStep: true });
+                morph({
+                  entities,
+                  trigger: 'nav',
+                  label: `Focused on ${top.label}`,
+                  keepStep: true,
+                });
               }}
             >
               Focus workspace on this segment
             </button>
           )}
-          <button type="button" className="btn btn--primary btn--sm" onClick={() => setStep(store.get().spec.zones.findIndex((z) => z.id === 'resolution'))}>
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={() => setStep(store.get().spec.zones.findIndex((z) => z.id === 'resolution'))}
+          >
             Go to resolution <Icon name="arrowRight" size={15} />
           </button>
         </div>
@@ -190,7 +295,14 @@ export function FailureHeatmap({ data, variant }: WidgetProps) {
     <div className="stack">
       <Heatmap
         label="Failure rate by bank and hour"
-        rows={banks.map((b) => ({ key: b, label: bankLabel(b).replace(' Bank', '').replace('State Bank of India', 'SBI').replace('Punjab National', 'PNB').replace('Kotak Mahindra', 'Kotak') }))}
+        rows={banks.map((b) => ({
+          key: b,
+          label: bankLabel(b)
+            .replace(' Bank', '')
+            .replace('State Bank of India', 'SBI')
+            .replace('Punjab National', 'PNB')
+            .replace('Kotak Mahindra', 'Kotak'),
+        }))}
         cols={cols}
         max={0.4}
         cells={rows
@@ -204,7 +316,9 @@ export function FailureHeatmap({ data, variant }: WidgetProps) {
             title: `${bankLabel(c.bank)} ${String(c.hour).padStart(2, '0')}:00 — ${pct(c.rate)} of ${c.n} failed (baseline ${pct(c.baseline)})${c.anomalous ? ' — anomalous' : ''}`,
           }))}
       />
-      <p className="hint">Outlined cells exceed their bank-hour baseline by more than 3 standard errors.</p>
+      <p className="hint">
+        Outlined cells exceed their bank-hour baseline by more than 3 standard errors.
+      </p>
     </div>
   );
 }
@@ -213,15 +327,45 @@ function alertEvents(data: DataCtx): RankedEvent[] {
   const live = store.get().live;
   const out: RankedEvent[] = [];
   if (live?.breach && live.since) {
-    out.push({ id: 'alert-live', minute: 0, ts: live.since, kind: 'alert', title: `Failure-rate alert: ${pct(live.rate)} > ${pct(live.threshold)} threshold`, detail: 'Raised by the MorphOps live monitor (p-chart on the 30-minute rolling failure rate).', source: 'MorphOps monitor', score: 0, why: [] });
+    out.push({
+      id: 'alert-live',
+      minute: 0,
+      ts: live.since,
+      kind: 'alert',
+      title: `Failure-rate alert: ${pct(live.rate)} > ${pct(live.threshold)} threshold`,
+      detail:
+        'Raised by the MorphOps live monitor (p-chart on the 30-minute rolling failure rate).',
+      source: 'MorphOps monitor',
+      score: 0,
+      why: [],
+    });
   }
   for (const n of store.get().notified) {
-    if (n.at <= data.now) out.push({ id: `notify-${n.at}`, minute: 0, ts: n.at, kind: 'ops', title: `Bank notified: ${bankLabel(n.bank)}`, detail: `Escalation sent for ${n.segment}.`, bank: n.bank as Txn['bank'], source: 'MorphOps', score: 0, why: [] });
+    if (n.at <= data.now)
+      out.push({
+        id: `notify-${n.at}`,
+        minute: 0,
+        ts: n.at,
+        kind: 'ops',
+        title: `Bank notified: ${bankLabel(n.bank)}`,
+        detail: `Escalation sent for ${n.segment}.`,
+        bank: n.bank as Txn['bank'],
+        source: 'MorphOps',
+        score: 0,
+        why: [],
+      });
   }
   return out;
 }
 
-const KIND_LABEL: Record<string, string> = { 'bank-notice': 'Bank notice', deploy: 'Deploy', config: 'Config', network: 'Network', ops: 'Ops', alert: 'Alert' };
+const KIND_LABEL: Record<string, string> = {
+  'bank-notice': 'Bank notice',
+  deploy: 'Deploy',
+  config: 'Config',
+  network: 'Network',
+  ops: 'Ops',
+  alert: 'Alert',
+};
 
 export function RelatedEvents({ data, variant }: WidgetProps) {
   const rc = useRootCause(data);
@@ -259,8 +403,16 @@ export function Resolution({ data }: WidgetProps) {
   const incidents = useApp((s) => s.incidents);
   const notified = useApp((s) => s.notified);
   const top = rc.top;
-  if (!top) return <p className="empty">No anomalous segment to act on. The workspace will update if one appears.</p>;
-  const segFailed = data.rows.filter((t) => t.status === 'failed' && inSegment(t, rc) && t.ts >= rc.window.start && t.ts < rc.window.end);
+  if (!top)
+    return (
+      <p className="empty">
+        No anomalous segment to act on. The workspace will update if one appears.
+      </p>
+    );
+  const segFailed = data.rows.filter(
+    (t) =>
+      t.status === 'failed' && inSegment(t, rc) && t.ts >= rc.window.start && t.ts < rc.window.end,
+  );
   const retryable = segFailed.filter((t) => !retried[t.id]);
   const done = segFailed.filter((t) => retried[t.id]);
   const recovered = done.filter((t) => retried[t.id] === 'recovered').length;
@@ -281,7 +433,12 @@ export function Resolution({ data }: WidgetProps) {
   };
   const notify = () => {
     if (!top.dims.bank) return;
-    store.set({ notified: [...store.get().notified, { bank: top.dims.bank, at: data.now, segment: top.label }] });
+    store.set({
+      notified: [
+        ...store.get().notified,
+        { bank: top.dims.bank, at: data.now, segment: top.label },
+      ],
+    });
     toast(`${bankLabel(top.dims.bank)} notified with the computed evidence.`);
   };
   const mark = () => markIncident(rc, 'morph');
@@ -296,10 +453,18 @@ export function Resolution({ data }: WidgetProps) {
           <div>
             <b>Retry failed payments in the segment</b>
             <p className="muted">
-              {done.length ? `${done.length} retried · ${recovered} recovered (simulated)` : `${retryable.length} payments are retryable.`}
+              {done.length
+                ? `${done.length} retried · ${recovered} recovered (simulated)`
+                : `${retryable.length} payments are retryable.`}
             </p>
           </div>
-          <button type="button" className="btn btn--sm" onClick={retry} disabled={!retryable.length} data-bench="retry">
+          <button
+            type="button"
+            className="btn btn--sm"
+            onClick={retry}
+            disabled={!retryable.length}
+            data-bench="retry"
+          >
             <Icon name="refresh" size={15} /> Retry {retryable.length || ''}
           </button>
         </li>
@@ -308,16 +473,29 @@ export function Resolution({ data }: WidgetProps) {
             <b>Notify {top.dims.bank ? bankLabel(top.dims.bank) : 'the bank'}</b>
             <p className="muted">Sends the segment, window, lift and sample payment IDs.</p>
           </div>
-          <button type="button" className="btn btn--sm" onClick={notify} disabled={!top.dims.bank || bankNotified}>
+          <button
+            type="button"
+            className="btn btn--sm"
+            onClick={notify}
+            disabled={!top.dims.bank || bankNotified}
+          >
             <Icon name="bell" size={15} /> {bankNotified && top.dims.bank ? 'Notified' : 'Notify'}
           </button>
         </li>
         <li className={clsx(marked && 'is-done')}>
           <div>
             <b>Mark incident</b>
-            <p className="muted">Records impact: {top.failures} failures, {num(top.excess)} above baseline.</p>
+            <p className="muted">
+              Records impact: {top.failures} failures, {num(top.excess)} above baseline.
+            </p>
           </div>
-          <button type="button" className="btn btn--primary btn--sm" onClick={mark} disabled={marked} data-bench="mark-incident">
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={mark}
+            disabled={marked}
+            data-bench="mark-incident"
+          >
             <Icon name="flag" size={15} /> {marked ? 'Marked' : 'Mark incident'}
           </button>
         </li>
@@ -329,7 +507,20 @@ export function Resolution({ data }: WidgetProps) {
           <button
             type="button"
             className="btn btn--sm"
-            onClick={() => downloadCsv('incident-evidence.csv', segFailed.map((t) => ({ id: t.id, time: fmtTime(t.ts), bank: t.bank, method: t.method, error: t.errorCode, amount: t.amount, retry: retried[t.id] ?? '' })))}
+            onClick={() =>
+              downloadCsv(
+                'incident-evidence.csv',
+                segFailed.map((t) => ({
+                  id: t.id,
+                  time: fmtTime(t.ts),
+                  bank: t.bank,
+                  method: t.method,
+                  error: t.errorCode,
+                  amount: t.amount,
+                  retry: retried[t.id] ?? '',
+                })),
+              )
+            }
           >
             <Icon name="download" size={15} /> CSV
           </button>
@@ -372,13 +563,22 @@ export function IncidentLog({ data }: WidgetProps) {
               <b className="mono">{i.id}</b> {i.title}
             </p>
             <p className="muted mono">
-              {fmtTime(i.window.start)}–{fmtTime(i.window.end)} · {i.failures} failed · +{i.excess} vs baseline · {Math.round((data.now - i.createdAt) / MINUTE)} min ago
+              {fmtTime(i.window.start)}–{fmtTime(i.window.end)} · {i.failures} failed · +{i.excess}{' '}
+              vs baseline · {Math.round((data.now - i.createdAt) / MINUTE)} min ago
             </p>
           </div>
           <button
             type="button"
             className={clsx('tag', i.status === 'open' ? 'tag--bad' : 'tag--ok')}
-            onClick={() => store.set({ incidents: store.get().incidents.map((x) => (x.id === i.id ? { ...x, status: x.status === 'open' ? 'resolved' : 'open' } : x)) })}
+            onClick={() =>
+              store.set({
+                incidents: store
+                  .get()
+                  .incidents.map((x) =>
+                    x.id === i.id ? { ...x, status: x.status === 'open' ? 'resolved' : 'open' } : x,
+                  ),
+              })
+            }
             aria-label={`${i.id} is ${i.status}. Toggle status.`}
           >
             {i.status}

@@ -5,7 +5,11 @@
 import { tagOverlap } from './prioritizer.ts';
 import type { DeviceSignal, DomainConfig, Signals } from './types.ts';
 
-export function classifyDevice(width: number, height: number, coarsePointer: boolean): DeviceSignal {
+export function classifyDevice(
+  width: number,
+  height: number,
+  coarsePointer: boolean,
+): DeviceSignal {
   const deviceClass = width < 640 ? 'phone' : width < 1024 ? 'tablet' : 'desktop';
   return {
     deviceClass,

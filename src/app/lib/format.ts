@@ -4,7 +4,8 @@ export { inr } from '../../data/analytics.ts';
 export const pct = (x: number, digits = 1) => `${(x * 100).toFixed(digits)}%`;
 export const num = (n: number) => Math.round(n).toLocaleString('en-IN');
 export const time = (ts: number) => fmtTime(ts);
-export const clsx = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
+export const clsx = (...parts: Array<string | false | null | undefined>) =>
+  parts.filter(Boolean).join(' ');
 
 export function delta(cur: number, prev: number): { text: string; dir: 'up' | 'down' | 'flat' } {
   if (!prev) return { text: '—', dir: 'flat' };
@@ -27,7 +28,10 @@ export function downloadCsv(name: string, rows: Array<Record<string, string | nu
     const s = v === null ? '' : String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const csv = [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c] ?? null)).join(','))].join('\n');
+  const csv = [
+    cols.join(','),
+    ...rows.map((r) => cols.map((c) => esc(r[c] ?? null)).join(',')),
+  ].join('\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   const a = document.createElement('a');
   a.href = url;

@@ -35,7 +35,10 @@ interface SpeechRecognitionLike {
 }
 
 function speechCtor(): (new () => SpeechRecognitionLike) | null {
-  const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
+  const w = window as unknown as {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
@@ -62,10 +65,15 @@ export function CommandPalette() {
   }, [open, seed]);
 
   const preview = useMemo(
-    () => (text.trim().length > 1 ? engine.resolve(text, { clock: { now: simNow, tzOffsetMin: 330 }, prefs, currentIntent }) : null),
+    () =>
+      text.trim().length > 1
+        ? engine.resolve(text, { clock: { now: simNow, tzOffsetMin: 330 }, prefs, currentIntent })
+        : null,
     [text, simNow, prefs, currentIntent],
   );
-  const list = text.trim() ? SUGGESTIONS.filter((s) => s.toLowerCase().includes(text.toLowerCase().slice(0, 12))) : SUGGESTIONS;
+  const list = text.trim()
+    ? SUGGESTIONS.filter((s) => s.toLowerCase().includes(text.toLowerCase().slice(0, 12)))
+    : SUGGESTIONS;
 
   if (!open) return null;
 
@@ -103,7 +111,10 @@ export function CommandPalette() {
     r.lang = 'en-IN';
     r.interimResults = true;
     r.onresult = (e) => {
-      const transcript = Array.from({ length: e.results.length }, (_, i) => e.results[i]?.[0]?.transcript ?? '').join(' ');
+      const transcript = Array.from(
+        { length: e.results.length },
+        (_, i) => e.results[i]?.[0]?.transcript ?? '',
+      ).join(' ');
       setText(transcript);
     };
     r.onend = () => setListening(false);
@@ -116,11 +127,18 @@ export function CommandPalette() {
   const conf = preview?.confidence ?? 0;
   return (
     <div className="palette-backdrop" onClick={close} role="presentation">
-      <div className="palette" role="dialog" aria-modal="true" aria-label="Tell MorphOps what you are trying to do" onClick={(e: { stopPropagation(): void }) => e.stopPropagation()}>
+      <div
+        className="palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tell MorphOps what you are trying to do"
+        onClick={(e: { stopPropagation(): void }) => e.stopPropagation()}
+      >
         <div className="palette__input">
           <Icon name="sparkle" />
           <input
             ref={input}
+            autoFocus
             value={text}
             onChange={(e: ChangeEvent<HTMLInputElement>) => {
               setText(e.target.value);
@@ -139,7 +157,13 @@ export function CommandPalette() {
             spellCheck={false}
           />
           {Speech && (
-            <button type="button" className={clsx('iconbtn', listening && 'is-on')} onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? 'Stop voice input' : 'Speak your task'}>
+            <button
+              type="button"
+              className={clsx('iconbtn', listening && 'is-on')}
+              onClick={toggleVoice}
+              aria-pressed={listening}
+              aria-label={listening ? 'Stop voice input' : 'Speak your task'}
+            >
               <Icon name="mic" />
             </button>
           )}
@@ -150,14 +174,20 @@ export function CommandPalette() {
           {clarification ? (
             <div className="clarify">
               <p>
-                <Icon name="info" size={16} /> I’m not sure what you mean by “{clarification.query}”. Which of these?
+                <Icon name="info" size={16} /> I’m not sure what you mean by “{clarification.query}
+                ”. Which of these?
               </p>
               <div className="chips">
                 {[clarification.intent, ...clarification.alternatives.map((a) => a.intent)]
                   .filter((v, i, arr) => arr.indexOf(v) === i)
                   .slice(0, 3)
                   .map((id) => (
-                    <button key={id} type="button" className="chip chip--choice" onClick={() => chooseClarification(id)}>
+                    <button
+                      key={id}
+                      type="button"
+                      className="chip chip--choice"
+                      onClick={() => chooseClarification(id)}
+                    >
                       {intentLabel(id)}
                     </button>
                   ))}
@@ -174,8 +204,14 @@ export function CommandPalette() {
                   </span>
                 ))}
               </span>
-              <span className="confidence" title={`Confidence ${pct(conf, 0)} (clarify below ${pct(CLARIFY_THRESHOLD, 0)})`}>
-                <span className={clsx('confidence__bar', conf < CLARIFY_THRESHOLD ? 'is-low' : 'is-ok')} style={{ width: `${Math.round(conf * 100)}%` }} />
+              <span
+                className="confidence"
+                title={`Confidence ${pct(conf, 0)} (clarify below ${pct(CLARIFY_THRESHOLD, 0)})`}
+              >
+                <span
+                  className={clsx('confidence__bar', conf < CLARIFY_THRESHOLD ? 'is-low' : 'is-ok')}
+                  style={{ width: `${Math.round(conf * 100)}%` }}
+                />
               </span>
               <span className="mono muted">{pct(conf, 0)}</span>
               {preview.entities.length > 0 && (
@@ -189,7 +225,10 @@ export function CommandPalette() {
               )}
             </div>
           ) : (
-            <p className="muted">Type a goal in plain English. MorphOps detects the task, pulls out banks, methods, times and amounts, then rebuilds the workspace.</p>
+            <p className="muted">
+              Type a goal in plain English. MorphOps detects the task, pulls out banks, methods,
+              times and amounts, then rebuilds the workspace.
+            </p>
           )}
         </div>
 
@@ -197,7 +236,12 @@ export function CommandPalette() {
           <ul className="palette__list" id="palette-list" role="listbox" aria-label="Suggestions">
             {list.map((s, i) => (
               <li key={s} id={`sugg-${i}`} role="option" aria-selected={i === cursor}>
-                <button type="button" className={clsx('palette__item', i === cursor && 'is-active')} onClick={() => void submit(s)} onMouseEnter={() => setCursor(i)}>
+                <button
+                  type="button"
+                  className={clsx('palette__item', i === cursor && 'is-active')}
+                  onClick={() => void submit(s)}
+                  onMouseEnter={() => setCursor(i)}
+                >
                   <Icon name="arrowRight" size={15} /> {s}
                 </button>
               </li>

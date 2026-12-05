@@ -5,7 +5,15 @@
 import { paymentsDomain } from '../../domains/payments/config.ts';
 import { fmtTime } from '../../data/model.ts';
 import { clsx, pct, relTime } from '../lib/format.ts';
-import { forgetLearned, learnedItems, resetLearning, rollback, store, useApp, type AppState } from '../state.ts';
+import {
+  forgetLearned,
+  learnedItems,
+  resetLearning,
+  rollback,
+  store,
+  useApp,
+  type AppState,
+} from '../state.ts';
 import { Icon } from './Icon.tsx';
 
 const title = (id: string) => paymentsDomain.widgets.find((w) => w.id === id)?.title ?? id;
@@ -67,7 +75,10 @@ function Why() {
           Runner-up intents:{' '}
           {current.resolution.alternatives
             .filter((a) => a.confidence > 0)
-            .map((a) => `${paymentsDomain.intents.find((i) => i.id === a.intent)?.label} (${pct(a.confidence, 0)})`)
+            .map(
+              (a) =>
+                `${paymentsDomain.intents.find((i) => i.id === a.intent)?.label} (${pct(a.confidence, 0)})`,
+            )
             .join(', ') || 'none scored'}
         </p>
       )}
@@ -101,23 +112,44 @@ function Why() {
           <thead>
             <tr>
               <th scope="col">Widget</th>
-              <th scope="col" className="num">Rel</th>
-              <th scope="col" className="num">Urg</th>
-              <th scope="col" className="num">Pref</th>
-              <th scope="col" className="num">Dev</th>
+              <th scope="col" className="num">
+                Rel
+              </th>
+              <th scope="col" className="num">
+                Urg
+              </th>
+              <th scope="col" className="num">
+                Pref
+              </th>
+              <th scope="col" className="num">
+                Dev
+              </th>
               <th scope="col">Score</th>
             </tr>
           </thead>
           <tbody>
             {e.scores.map((s) => (
-              <tr key={s.widgetId} className={clsx(!visible.has(s.widgetId) && 'is-dim')} title={s.reasons.join(' · ')}>
+              <tr
+                key={s.widgetId}
+                className={clsx(!visible.has(s.widgetId) && 'is-dim')}
+                title={s.reasons.join(' · ')}
+              >
                 <td>
                   {title(s.widgetId)}
                   {!visible.has(s.widgetId) && <span className="muted"> · tray</span>}
                 </td>
                 <td className="num mono">{s.relevance.toFixed(2)}</td>
-                <td className={clsx('num mono', s.urgency > 1 && 'tone-text-bad')}>{s.urgency.toFixed(2)}</td>
-                <td className={clsx('num mono', s.preference > 1 ? 'tone-text-ok' : s.preference < 1 ? 'tone-text-warn' : '')}>{s.preference.toFixed(2)}</td>
+                <td className={clsx('num mono', s.urgency > 1 && 'tone-text-bad')}>
+                  {s.urgency.toFixed(2)}
+                </td>
+                <td
+                  className={clsx(
+                    'num mono',
+                    s.preference > 1 ? 'tone-text-ok' : s.preference < 1 ? 'tone-text-warn' : '',
+                  )}
+                >
+                  {s.preference.toFixed(2)}
+                </td>
                 <td className="num mono">{s.deviceFit.toFixed(2)}</td>
                 <td>
                   <span className="scorebar">
@@ -139,18 +171,27 @@ function Learned() {
   const items = learnedItems();
   return (
     <div className="stack">
-      <p className="muted">Everything below changes future scoring. It is stored only in this browser.</p>
+      <p className="muted">
+        Everything below changes future scoring. It is stored only in this browser.
+      </p>
       {items.length === 0 ? (
         <div className="empty-zone">
           <p>Nothing learned yet.</p>
-          <p className="muted">Pin, hide, promote, drag panels, rate a layout 👍/👎, or pick a clarification chip.</p>
+          <p className="muted">
+            Pin, hide, promote, drag panels, rate a layout 👍/👎, or pick a clarification chip.
+          </p>
         </div>
       ) : (
         <ul className="learned">
           {items.map((it) => (
             <li key={it.key} className={`learned__item kind-${it.kind}`}>
               <span>{it.text}</span>
-              <button type="button" className="btn btn--sm btn--ghost" onClick={() => forgetLearned(it.key)} aria-label={`Forget: ${it.text}`}>
+              <button
+                type="button"
+                className="btn btn--sm btn--ghost"
+                onClick={() => forgetLearned(it.key)}
+                aria-label={`Forget: ${it.text}`}
+              >
                 Forget
               </button>
             </li>
@@ -184,7 +225,10 @@ const TRIGGER: Record<string, string> = {
 function Timeline() {
   const timeline = useApp((s) => s.timeline);
   const specId = useApp((s) => s.spec.id);
-  if (!timeline.length) return <p className="muted">No morphs yet. Try ⌘K → “investigate today’s failed transactions”.</p>;
+  if (!timeline.length)
+    return (
+      <p className="muted">No morphs yet. Try ⌘K → “investigate today’s failed transactions”.</p>
+    );
   return (
     <ol className="timeline">
       {timeline.map((t) => (
@@ -202,7 +246,8 @@ function Timeline() {
           </p>
           {t.query && <p className="muted quote">“{t.query}”</p>}
           <p className="muted mono">
-            {t.spec.navigation.mode} · {t.spec.zones.reduce((n, z) => n + z.components.length, 0)} panels · from {t.from}
+            {t.spec.navigation.mode} · {t.spec.zones.reduce((n, z) => n + z.components.length, 0)}{' '}
+            panels · from {t.from}
           </p>
           {t.spec.id !== specId && (
             <button type="button" className="btn btn--sm" onClick={() => rollback(t.n)}>
@@ -217,13 +262,22 @@ function Timeline() {
 
 function SpecJson() {
   const spec = useApp((s) => s.spec);
-  const json = JSON.stringify(spec, (k, v) => (k === 'scores' ? `[${(v as unknown[]).length} score breakdowns — see “Why”]` : v), 2);
+  const json = JSON.stringify(
+    spec,
+    (k, v) => (k === 'scores' ? `[${(v as unknown[]).length} score breakdowns — see “Why”]` : v),
+    2,
+  );
   return (
     <div className="stack">
       <p className="muted">
-        The renderer is driven only by this object. It is validated with Zod (<span className="mono">LayoutSpecSchema</span>) before it reaches React.
+        The renderer is driven only by this object. It is validated with Zod (
+        <span className="mono">LayoutSpecSchema</span>) before it reaches React.
       </p>
-      <button type="button" className="btn btn--sm btn--ghost" onClick={() => void navigator.clipboard?.writeText(JSON.stringify(spec, null, 2))}>
+      <button
+        type="button"
+        className="btn btn--sm btn--ghost"
+        onClick={() => void navigator.clipboard?.writeText(JSON.stringify(spec, null, 2))}
+      >
         Copy full spec
       </button>
       <pre className="code" tabIndex={0}>
@@ -241,12 +295,24 @@ export function Inspector() {
       <header className="inspector__head">
         <div className="tabs" role="tablist">
           {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={clsx('tab', tab === t.id && 'is-active')} onClick={() => store.set({ inspector: t.id })}>
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              className={clsx('tab', tab === t.id && 'is-active')}
+              onClick={() => store.set({ inspector: t.id })}
+            >
               {t.label}
             </button>
           ))}
         </div>
-        <button type="button" className="iconbtn" aria-label="Close inspector" onClick={() => store.set({ inspector: null })}>
+        <button
+          type="button"
+          className="iconbtn"
+          aria-label="Close inspector"
+          onClick={() => store.set({ inspector: null })}
+        >
           <Icon name="close" />
         </button>
       </header>

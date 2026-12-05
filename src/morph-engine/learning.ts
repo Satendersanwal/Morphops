@@ -8,13 +8,24 @@
 import { PreferenceModelSchema, type DomainConfig, type PreferenceModel } from './types.ts';
 
 export type FeedbackEvent =
-  | { type: 'pin' | 'unpin' | 'hide' | 'unhide' | 'promote' | 'demote'; intent: string; widgetId: string }
+  | {
+      type: 'pin' | 'unpin' | 'hide' | 'unhide' | 'promote' | 'demote';
+      intent: string;
+      widgetId: string;
+    }
   | { type: 'interaction'; intent: string; widgetId: string }
   | { type: 'thumb'; intent: string; up: boolean; primary: string[]; queryTokens?: string[] }
   | { type: 'reorder'; intent: string; order: string[]; scores: Record<string, number> }
   | { type: 'correction'; tokens: string[]; toIntent: string; fromIntent?: string };
 
-export const STEP = { promote: 0.5, thumbUp: 0.15, thumbDown: -0.25, interaction: 0.04, interactionCap: 0.4, phrase: 0.25 };
+export const STEP = {
+  promote: 0.5,
+  thumbUp: 0.15,
+  thumbDown: -0.25,
+  interaction: 0.04,
+  interactionCap: 0.4,
+  phrase: 0.25,
+};
 const CLAMP = 1.5;
 
 export function emptyModel(): PreferenceModel {
@@ -23,7 +34,13 @@ export function emptyModel(): PreferenceModel {
 
 const clamp = (n: number) => Math.max(-CLAMP, Math.min(CLAMP, Math.round(n * 1000) / 1000));
 
-function addWeight(m: PreferenceModel, intent: string, widgetId: string, delta: number, cap?: number): PreferenceModel {
+function addWeight(
+  m: PreferenceModel,
+  intent: string,
+  widgetId: string,
+  delta: number,
+  cap?: number,
+): PreferenceModel {
   const bucket = { ...(m.weights[intent] ?? {}) };
   const next = (bucket[widgetId] ?? 0) + delta;
   bucket[widgetId] = clamp(cap !== undefined ? Math.min(cap, next) : next);
@@ -31,7 +48,12 @@ function addWeight(m: PreferenceModel, intent: string, widgetId: string, delta: 
   return { ...m, weights: { ...m.weights, [intent]: bucket } };
 }
 
-function toggleList(list: Record<string, string[]>, intent: string, id: string, on: boolean): Record<string, string[]> {
+function toggleList(
+  list: Record<string, string[]>,
+  intent: string,
+  id: string,
+  on: boolean,
+): Record<string, string[]> {
   const cur = new Set(list[intent] ?? []);
   if (on) cur.add(id);
   else cur.delete(id);
@@ -43,13 +65,15 @@ export function applyFeedback(model: PreferenceModel, ev: FeedbackEvent): Prefer
     case 'pin':
     case 'unpin': {
       const pinned = toggleList(model.pinned, ev.intent, ev.widgetId, ev.type === 'pin');
-      const hidden = ev.type === 'pin' ? toggleList(model.hidden, ev.intent, ev.widgetId, false) : model.hidden;
+      const hidden =
+        ev.type === 'pin' ? toggleList(model.hidden, ev.intent, ev.widgetId, false) : model.hidden;
       return { ...model, pinned, hidden };
     }
     case 'hide':
     case 'unhide': {
       const hidden = toggleList(model.hidden, ev.intent, ev.widgetId, ev.type === 'hide');
-      const pinned = ev.type === 'hide' ? toggleList(model.pinned, ev.intent, ev.widgetId, false) : model.pinned;
+      const pinned =
+        ev.type === 'hide' ? toggleList(model.pinned, ev.intent, ev.widgetId, false) : model.pinned;
       return { ...model, hidden, pinned };
     }
     case 'promote':
@@ -64,7 +88,13 @@ export function applyFeedback(model: PreferenceModel, ev: FeedbackEvent): Prefer
       const delta = ev.up ? STEP.thumbUp : STEP.thumbDown;
       for (const id of ev.primary) m = addWeight(m, ev.intent, id, delta);
       const v = m.votes[ev.intent] ?? { up: 0, down: 0 };
-      m = { ...m, votes: { ...m.votes, [ev.intent]: { up: v.up + (ev.up ? 1 : 0), down: v.down + (ev.up ? 0 : 1) } } };
+      m = {
+        ...m,
+        votes: {
+          ...m.votes,
+          [ev.intent]: { up: v.up + (ev.up ? 1 : 0), down: v.down + (ev.up ? 0 : 1) },
+        },
+      };
       if (!ev.up && ev.queryTokens?.length) {
         const phrases = { ...m.phrases };
         for (const t of ev.queryTokens) {
@@ -99,7 +129,8 @@ export function applyFeedback(model: PreferenceModel, ev: FeedbackEvent): Prefer
       for (const t of ev.tokens) {
         const row = { ...(phrases[t] ?? {}) };
         row[ev.toIntent] = clamp((row[ev.toIntent] ?? 0) + STEP.phrase);
-        if (ev.fromIntent && ev.fromIntent !== ev.toIntent) row[ev.fromIntent] = clamp((row[ev.fromIntent] ?? 0) - STEP.phrase / 2);
+        if (ev.fromIntent && ev.fromIntent !== ev.toIntent)
+          row[ev.fromIntent] = clamp((row[ev.fromIntent] ?? 0) - STEP.phrase / 2);
         phrases[t] = row;
       }
       return { ...model, phrases };
@@ -116,25 +147,53 @@ export interface LearnedItem {
 
 /** Human-readable list of everything the model has learned, each with a reset key. */
 export function describeModel(model: PreferenceModel, domain: DomainConfig): LearnedItem[] {
-  const intentLabel = (id: string) => (id === '*' ? 'every task' : domain.intents.find((i) => i.id === id)?.label ?? id);
+  const intentLabel = (id: string) =>
+    id === '*' ? 'every task' : (domain.intents.find((i) => i.id === id)?.label ?? id);
   const widgetTitle = (id: string) => domain.widgets.find((w) => w.id === id)?.title ?? id;
   const items: LearnedItem[] = [];
   for (const [intent, ids] of Object.entries(model.pinned))
-    for (const id of ids) items.push({ key: `pinned|${intent}|${id}`, kind: 'pinned', value: 1, text: `Always show “${widgetTitle(id)}” in ${intentLabel(intent)}` });
+    for (const id of ids)
+      items.push({
+        key: `pinned|${intent}|${id}`,
+        kind: 'pinned',
+        value: 1,
+        text: `Always show “${widgetTitle(id)}” in ${intentLabel(intent)}`,
+      });
   for (const [intent, ids] of Object.entries(model.hidden))
-    for (const id of ids) items.push({ key: `hidden|${intent}|${id}`, kind: 'hidden', value: -1, text: `Keep “${widgetTitle(id)}” in the tray for ${intentLabel(intent)}` });
+    for (const id of ids)
+      items.push({
+        key: `hidden|${intent}|${id}`,
+        kind: 'hidden',
+        value: -1,
+        text: `Keep “${widgetTitle(id)}” in the tray for ${intentLabel(intent)}`,
+      });
   for (const [intent, row] of Object.entries(model.weights))
     for (const [id, w] of Object.entries(row)) {
       const pct = Math.round((Math.exp(w) - 1) * 100);
-      items.push({ key: `weight|${intent}|${id}`, kind: 'weight', value: w, text: `${pct >= 0 ? 'Boost' : 'Lower'} “${widgetTitle(id)}” in ${intentLabel(intent)} (${pct >= 0 ? '+' : ''}${pct}%)` });
+      items.push({
+        key: `weight|${intent}|${id}`,
+        kind: 'weight',
+        value: w,
+        text: `${pct >= 0 ? 'Boost' : 'Lower'} “${widgetTitle(id)}” in ${intentLabel(intent)} (${pct >= 0 ? '+' : ''}${pct}%)`,
+      });
     }
   for (const [token, row] of Object.entries(model.phrases))
     for (const [intent, w] of Object.entries(row)) {
       if (Math.abs(w) < 0.01) continue;
-      items.push({ key: `phrase|${token}|${intent}`, kind: 'phrase', value: w, text: `When you say “${token}”, ${w > 0 ? 'lean towards' : 'lean away from'} ${intentLabel(intent)}` });
+      items.push({
+        key: `phrase|${token}|${intent}`,
+        kind: 'phrase',
+        value: w,
+        text: `When you say “${token}”, ${w > 0 ? 'lean towards' : 'lean away from'} ${intentLabel(intent)}`,
+      });
     }
   for (const [intent, v] of Object.entries(model.votes))
-    items.push({ key: `votes|${intent}`, kind: 'votes', value: v.up - v.down, text: `${intentLabel(intent)} layout rated 👍 ${v.up} · 👎 ${v.down}` });
+    items.push({
+      key: `votes|${intent}`,
+      kind: 'votes',
+      value: v.up - v.down,
+      text: `${intentLabel(intent)} layout rated 👍 ${v.up} · 👎 ${v.down}`,
+    });
   return items.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
 }
 

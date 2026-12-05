@@ -52,7 +52,13 @@ function cosine(a: Vector, an: number, b: Vector, bn: number): number {
 
 function intentTokens(def: IntentDef, lexicon: Lexicon): string[] {
   const kw = def.keywords.flatMap((k) => tokenize(k, lexicon));
-  return [...tokenize(def.label, lexicon), ...kw, ...kw, ...kw, ...def.examples.flatMap((e) => tokenize(e, lexicon))];
+  return [
+    ...tokenize(def.label, lexicon),
+    ...kw,
+    ...kw,
+    ...kw,
+    ...def.examples.flatMap((e) => tokenize(e, lexicon)),
+  ];
 }
 
 /** Pre-compute everything that does not depend on the query. O(vocabulary). */
@@ -137,7 +143,10 @@ export function resolveIntent(
   const alternatives = scored
     .filter((s) => s.intent !== intent)
     .slice(0, 3)
-    .map((s) => ({ intent: s.intent, confidence: Math.round((Math.max(0, s.score) / total) * 100) / 100 }));
+    .map((s) => ({
+      intent: s.intent,
+      confidence: Math.round((Math.max(0, s.score) / total) * 100) / 100,
+    }));
 
   return {
     intent,

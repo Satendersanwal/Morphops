@@ -5,7 +5,14 @@ import { z } from 'zod';
 const RequestSchema = z.object({
   text: z.string().min(1).max(500),
   intents: z
-    .array(z.object({ id: z.string(), kind: z.enum(['task', 'modifier']), label: z.string(), description: z.string() }))
+    .array(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['task', 'modifier']),
+        label: z.string(),
+        description: z.string(),
+      }),
+    )
     .min(1)
     .max(30),
 });
@@ -34,7 +41,9 @@ function send(res, status, body) {
 
 /** Ask an LLM to classify the request into the given intent ids. Strict JSON, Zod-validated. */
 export async function resolveWithLlm(text, intents) {
-  const catalog = intents.map((i) => `- ${i.id} (${i.kind}): ${i.label} — ${i.description}`).join('\n');
+  const catalog = intents
+    .map((i) => `- ${i.id} (${i.kind}): ${i.label} — ${i.description}`)
+    .join('\n');
   const prompt =
     `Classify an operations-console user's request into exactly one task intent, plus any modifier intents that apply.\n` +
     `Intents:\n${catalog}\n\nRequest: ${JSON.stringify(text)}\n\n` +

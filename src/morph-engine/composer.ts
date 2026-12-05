@@ -34,7 +34,12 @@ export interface ComposeInput {
   id?: string;
 }
 
-const DEFAULT_SPAN: Record<Variant, number> = { expanded: 12, regular: 6, compact: 4, collapsed: 3 };
+const DEFAULT_SPAN: Record<Variant, number> = {
+  expanded: 12,
+  regular: 6,
+  compact: 4,
+  collapsed: 3,
+};
 const PHONE_MAX_VISIBLE = 8;
 
 function hash(s: string): string {
@@ -57,7 +62,11 @@ function mergeProfiles(defs: IntentDef[]): ModifierProfile {
   return out;
 }
 
-function pickVariant(widget: WidgetMeta, primary: boolean, primaryVariant: Variant = 'expanded'): Variant {
+function pickVariant(
+  widget: WidgetMeta,
+  primary: boolean,
+  primaryVariant: Variant = 'expanded',
+): Variant {
   const want: Variant[] = primary
     ? primaryVariant === 'expanded'
       ? ['expanded', 'regular', 'compact']
@@ -97,7 +106,11 @@ export function composeLayout(input: ComposeInput): LayoutSpec {
     return pb - pa || b.total - a.total || a.widgetId.localeCompare(b.widgetId);
   });
 
-  const maxVisible = Math.min(intent.maxVisible, profile.maxVisible ?? Infinity, phone ? PHONE_MAX_VISIBLE : Infinity);
+  const maxVisible = Math.min(
+    intent.maxVisible,
+    profile.maxVisible ?? Infinity,
+    phone ? PHONE_MAX_VISIBLE : Infinity,
+  );
   const visible: ScoreBreakdown[] = [];
   const tray: LayoutSpec['tray'] = [];
   const isSectioned = intent.navigation === 'sidebar';
@@ -108,7 +121,8 @@ export function composeLayout(input: ComposeInput): LayoutSpec {
     const zoneMatch = intent.zones.some((z) => tagOverlap(w.tags, z.tags) > 0);
     const eligible =
       !hidden.has(s.widgetId) &&
-      (pinned.has(s.widgetId) || (s.relevance >= intent.minRelevance && (zoneMatch || isSectioned)));
+      (pinned.has(s.widgetId) ||
+        (s.relevance >= intent.minRelevance && (zoneMatch || isSectioned)));
     if (eligible && visible.length < maxVisible) visible.push(s);
     else tray.push({ widgetId: s.widgetId, hidden: hidden.has(s.widgetId), score: s.total });
   }
@@ -145,22 +159,37 @@ export function composeLayout(input: ComposeInput): LayoutSpec {
         const variant = pickVariant(w, primaryIds.has(s.widgetId), intent.primaryVariant);
         const span = phone || linear ? 12 : (w.sizes[variant] ?? DEFAULT_SPAN[variant]);
         rank += 1;
-        return { widgetId: s.widgetId, variant, span, rank, score: s.total, pinned: pinned.has(s.widgetId) };
+        return {
+          widgetId: s.widgetId,
+          variant,
+          span,
+          rank,
+          score: s.total,
+          pinned: pinned.has(s.widgetId),
+        };
       });
       return { id: z.id, label: z.label, description: z.description, components };
     })
     .filter((z) => z.components.length > 0);
 
   if (zones.length === 0) {
-    zones.push({ id: 'empty', label: 'Nothing to show', description: 'Every widget is hidden for this task.', components: [] });
+    zones.push({
+      id: 'empty',
+      label: 'Nothing to show',
+      description: 'Every widget is hidden for this task.',
+      components: [],
+    });
   }
 
   const mode = adaptNavigation(intent.navigation, signals, linear);
-  const density = profile.density ?? (phone && intent.density === 'compact' ? 'regular' : intent.density);
+  const density =
+    profile.density ?? (phone && intent.density === 'compact' ? 'regular' : intent.density);
   const filters = entities;
   const subtitle = filters.length ? filters.map((f) => f.label).join(' · ') : intent.description;
   const unit = mode === 'stepper' ? 'step' : 'section';
-  const a11yNote = accessible ? `, ${modifierDefs.map((m) => m.label.toLowerCase()).join(', ')} on` : '';
+  const a11yNote = accessible
+    ? `, ${modifierDefs.map((m) => m.label.toLowerCase()).join(', ')} on`
+    : '';
   const filterNote = filters.length ? ` (${filters.map((f) => f.label).join(', ')})` : '';
   const announcement =
     `Interface reorganized for ${intent.gerund}${filterNote}: ${zones.length} ${unit}${zones.length === 1 ? '' : 's'}, ` +
@@ -175,19 +204,28 @@ export function composeLayout(input: ComposeInput): LayoutSpec {
     },
     {
       name: 'Urgency',
-      value: signals.urgency.level > 0 ? `${Math.round(signals.urgency.level * 100)}% — ${signals.urgency.reason}` : 'calm',
-      effect: signals.urgency.level > 0 ? `boosts ${signals.urgency.tags.join(', ')} widgets` : 'no boost',
+      value:
+        signals.urgency.level > 0
+          ? `${Math.round(signals.urgency.level * 100)}% — ${signals.urgency.reason}`
+          : 'calm',
+      effect:
+        signals.urgency.level > 0
+          ? `boosts ${signals.urgency.tags.join(', ')} widgets`
+          : 'no boost',
     },
     {
       name: 'Accessibility',
-      value: [
-        accessible ? modifierDefs.map((m) => m.label).join(', ') : null,
-        signals.accessibility.reducedMotion ? 'prefers reduced motion' : null,
-        signals.accessibility.highContrast ? 'prefers contrast' : null,
-      ]
-        .filter(Boolean)
-        .join(' · ') || 'none requested',
-      effect: accessible ? `font ×${profile.fontScale ?? 1}, ${profile.minTarget ?? 32}px targets, ≤${maxVisible} panels` : 'defaults',
+      value:
+        [
+          accessible ? modifierDefs.map((m) => m.label).join(', ') : null,
+          signals.accessibility.reducedMotion ? 'prefers reduced motion' : null,
+          signals.accessibility.highContrast ? 'prefers contrast' : null,
+        ]
+          .filter(Boolean)
+          .join(' · ') || 'none requested',
+      effect: accessible
+        ? `font ×${profile.fontScale ?? 1}, ${profile.minTarget ?? 32}px targets, ≤${maxVisible} panels`
+        : 'defaults',
     },
     {
       name: 'Entities',
@@ -212,7 +250,10 @@ export function composeLayout(input: ComposeInput): LayoutSpec {
     modifiers: modifierDefs.map((m) => m.id),
     title: intent.label,
     subtitle,
-    navigation: { mode, items: zones.map((z) => ({ id: z.id, label: z.label, count: z.components.length })) },
+    navigation: {
+      mode,
+      items: zones.map((z) => ({ id: z.id, label: z.label, count: z.components.length })),
+    },
     density,
     zones,
     tray,
@@ -238,7 +279,11 @@ export function composeLayout(input: ComposeInput): LayoutSpec {
   return LayoutSpecSchema.parse(spec);
 }
 
-export function validateLayoutSpec(spec: unknown): { ok: true; spec: LayoutSpec } | { ok: false; errors: string[] } {
+export function validateLayoutSpec(
+  spec: unknown,
+): { ok: true; spec: LayoutSpec } | { ok: false; errors: string[] } {
   const r = LayoutSpecSchema.safeParse(spec);
-  return r.success ? { ok: true, spec: r.data } : { ok: false, errors: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
+  return r.success
+    ? { ok: true, spec: r.data }
+    : { ok: false, errors: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
 }

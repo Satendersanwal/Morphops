@@ -11,7 +11,9 @@ function useFacts(data: DataCtx) {
   const kpis = data.derive('kpis', () => computeKpis(data.ds, data.rows, data.now));
   const rc = data.derive('rootCause', () => rootCause(data.ds, data.filter, data.now));
   const fraud = data.derive('fraud', () => fraudQueue(data.ds, data.now));
-  const rec = data.derive(`recon-${data.ds.date}`, () => reconcile(data.ds.yesterday, data.ds.date));
+  const rec = data.derive(`recon-${data.ds.date}`, () =>
+    reconcile(data.ds.yesterday, data.ds.date),
+  );
   return { kpis, rc, fraud, rec };
 }
 
@@ -25,7 +27,8 @@ export function ExecKpis({ data }: WidgetProps) {
         <span className="kpi__label">Processed today</span>
         <span className="hero-kpi__value">{inr(kpis.amount, true)}</span>
         <span className="kpi__sub">
-          <b className={`kpi__delta ${d.dir === 'down' ? 'is-bad' : 'is-good'}`}>{d.text}</b> vs same time last week
+          <b className={`kpi__delta ${d.dir === 'down' ? 'is-bad' : 'is-good'}`}>{d.text}</b> vs
+          same time last week
         </span>
       </div>
       <div className="hero-kpi">
@@ -36,7 +39,9 @@ export function ExecKpis({ data }: WidgetProps) {
       <div className="hero-kpi">
         <span className="kpi__label">Incidents</span>
         <span className="hero-kpi__value">{rc.top ? 1 : 0}</span>
-        <span className="kpi__sub">{rc.top ? `detected · ${incidents.length} recorded` : 'none detected'}</span>
+        <span className="kpi__sub">
+          {rc.top ? `detected · ${incidents.length} recorded` : 'none detected'}
+        </span>
       </div>
       <div className="hero-kpi">
         <span className="kpi__label">Settlement gap</span>
@@ -55,9 +60,15 @@ export function ExecNarrative({ data }: WidgetProps) {
   const decided = fraud.filter((c) => decisions[c.txn.id]).length;
   const worstBatch = rec.batches[0];
   // Fee-rate problems, grouped by batch (computed from the reconciliation notes).
-  const feeRows = rec.mismatches.filter((m) => m.kind === 'amount-mismatch' && m.note.startsWith('Fee'));
-  const feeBatch = rec.batches.find((b) => feeRows.filter((m) => `${m.bank}|${m.method}` === b.key).length >= 3);
-  const feeInBatch = feeBatch ? feeRows.filter((m) => `${m.bank}|${m.method}` === feeBatch.key) : [];
+  const feeRows = rec.mismatches.filter(
+    (m) => m.kind === 'amount-mismatch' && m.note.startsWith('Fee'),
+  );
+  const feeBatch = rec.batches.find(
+    (b) => feeRows.filter((m) => `${m.bank}|${m.method}` === b.key).length >= 3,
+  );
+  const feeInBatch = feeBatch
+    ? feeRows.filter((m) => `${m.bank}|${m.method}` === feeBatch.key)
+    : [];
   const paragraphs = [
     `By ${fmtTime(data.now)} IST we processed ${inr(kpis.amount, true)} across ${num(kpis.count)} payments, ${d.dir === 'down' ? 'down' : 'up'} ${d.text.replace(/[+-]/, '')} on the same time last week. ${pct(kpis.successRate, 2)} of payments succeeded.`,
     rc.top
@@ -76,7 +87,9 @@ export function ExecNarrative({ data }: WidgetProps) {
       {paragraphs.map((p) => (
         <p key={p.slice(0, 40)}>{p}</p>
       ))}
-      <p className="hint">Every figure above is computed live from the synthetic dataset — no templated numbers.</p>
+      <p className="hint">
+        Every figure above is computed live from the synthetic dataset — no templated numbers.
+      </p>
     </div>
   );
 }

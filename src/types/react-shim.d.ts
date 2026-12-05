@@ -38,7 +38,10 @@ declare module 'react' {
   export function useEffect(effect: EffectCallback, deps?: DependencyList): void;
   export function useLayoutEffect(effect: EffectCallback, deps?: DependencyList): void;
   export function useMemo<T>(factory: () => T, deps: DependencyList): T;
-  export function useCallback<T extends (...args: never[]) => unknown>(cb: T, deps: DependencyList): T;
+  export function useCallback<T extends (...args: never[]) => unknown>(
+    cb: T,
+    deps: DependencyList,
+  ): T;
   export function useRef<T>(initial: T): RefObject<T>;
   export function useId(): string;
   export function useReducer<S, A>(reducer: (s: S, a: A) => S, initial: S): [S, Dispatch<A>];

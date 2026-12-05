@@ -16,7 +16,10 @@ export type Decision = 'approved' | 'rejected' | 'escalated';
 
 /** Ordered queue: undecided first (by risk), decided at the end. */
 export function orderedCases(cases: FraudCase[], decisions: Record<string, Decision>): FraudCase[] {
-  return [...cases.filter((c) => !decisions[c.txn.id]), ...cases.filter((c) => decisions[c.txn.id])];
+  return [
+    ...cases.filter((c) => !decisions[c.txn.id]),
+    ...cases.filter((c) => decisions[c.txn.id]),
+  ];
 }
 
 export function decide(cases: FraudCase[], decision: Decision) {
@@ -24,7 +27,10 @@ export function decide(cases: FraudCase[], decision: Decision) {
   const ordered = orderedCases(cases, s.fraudDecisions);
   const current = ordered[Math.min(s.fraudCursor, ordered.length - 1)];
   if (!current) return;
-  store.set({ fraudDecisions: { ...s.fraudDecisions, [current.txn.id]: decision }, fraudCursor: 0 });
+  store.set({
+    fraudDecisions: { ...s.fraudDecisions, [current.txn.id]: decision },
+    fraudCursor: 0,
+  });
   toast(`${current.txn.id} ${decision}.`);
 }
 
@@ -43,7 +49,8 @@ export function FraudQueue({ data, variant }: WidgetProps) {
   const cursor = useApp((s) => s.fraudCursor);
   const ordered = orderedCases(cases, decisions);
   const pending = ordered.filter((c) => !decisions[c.txn.id]).length;
-  if (!cases.length) return <p className="empty">No payments above the 0.70 risk threshold yet today.</p>;
+  if (!cases.length)
+    return <p className="empty">No payments above the 0.70 risk threshold yet today.</p>;
   return (
     <div className="stack">
       <p className="muted">
@@ -54,7 +61,11 @@ export function FraudQueue({ data, variant }: WidgetProps) {
           <li key={c.txn.id}>
             <button
               type="button"
-              className={clsx('queue__item', i === cursor && 'is-current', decisions[c.txn.id] && 'is-decided')}
+              className={clsx(
+                'queue__item',
+                i === cursor && 'is-current',
+                decisions[c.txn.id] && 'is-decided',
+              )}
               onClick={() => store.set({ fraudCursor: i })}
               aria-current={i === cursor ? 'true' : undefined}
             >
@@ -85,7 +96,8 @@ export function FraudCaseView({ data }: WidgetProps) {
         <div>
           <p className="case__amount">{inr(c.txn.amount)}</p>
           <p className="muted">
-            {merchantLabel(c.txn.merchant)} · {methodLabel(c.txn.method)} · {bankLabel(c.txn.bank)} · {fmtTime(c.txn.ts)} IST
+            {merchantLabel(c.txn.merchant)} · {methodLabel(c.txn.method)} · {bankLabel(c.txn.bank)}{' '}
+            · {fmtTime(c.txn.ts)} IST
           </p>
         </div>
         <div className="case__risk">
@@ -118,7 +130,9 @@ export function FraudCaseView({ data }: WidgetProps) {
             <span className="mono">{fmtTime(h.ts)}</span>
             <span>{inr(h.amount)}</span>
             <span className="ellipsis">{merchantLabel(h.merchant)}</span>
-            <span className={`tag ${h.status === 'failed' ? 'tag--bad' : 'tag--ok'}`}>{h.status}</span>
+            <span className={`tag ${h.status === 'failed' ? 'tag--bad' : 'tag--ok'}`}>
+              {h.status}
+            </span>
           </li>
         ))}
       </ul>
@@ -149,7 +163,9 @@ export function RiskSignals({ data, variant }: WidgetProps) {
   const c = ordered[Math.min(cursor, ordered.length - 1)];
   if (!c) {
     const total = cases.length;
-    return <p className="empty">{total ? 'Select a case to see its signals.' : 'No flagged cases.'}</p>;
+    return (
+      <p className="empty">{total ? 'Select a case to see its signals.' : 'No flagged cases.'}</p>
+    );
   }
   const sum = c.signals.reduce((s, x) => s + x.contribution, 0);
   return (
@@ -158,13 +174,19 @@ export function RiskSignals({ data, variant }: WidgetProps) {
         <li key={s.id} className={clsx('signal', s.contribution > 0 && 'is-active')}>
           <span className="signal__label">{s.label}</span>
           <span className="signal__value">{s.value}</span>
-          <Meter value={s.contribution / Math.max(0.0001, s.weight)} label={`${s.label} contributes ${s.contribution}`} tone={s.contribution >= 0.4 ? 'bad' : 'accent'} />
+          <Meter
+            value={s.contribution / Math.max(0.0001, s.weight)}
+            label={`${s.label} contributes ${s.contribution}`}
+            tone={s.contribution >= 0.4 ? 'bad' : 'accent'}
+          />
           <span className="mono signal__contrib">+{s.contribution.toFixed(2)}</span>
         </li>
       ))}
       <li className="signal signal--total">
         <span className="signal__label">Logistic score</span>
-        <span className="signal__value mono">σ(2.2 × {sum.toFixed(2)} − 3.4) = {pct(c.risk, 0)}</span>
+        <span className="signal__value mono">
+          σ(2.2 × {sum.toFixed(2)} − 3.4) = {pct(c.risk, 0)}
+        </span>
       </li>
     </ul>
   );

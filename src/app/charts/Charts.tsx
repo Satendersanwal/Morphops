@@ -41,7 +41,15 @@ interface LineProps {
   yMax?: number;
 }
 
-export function LineChart({ series, labels, height = 200, yFormat = (v) => String(Math.round(v)), highlight, summary, yMax }: LineProps) {
+export function LineChart({
+  series,
+  labels,
+  height = 200,
+  yFormat = (v) => String(Math.round(v)),
+  highlight,
+  summary,
+  yMax,
+}: LineProps) {
   const [hover, setHover] = useState<number | null>(null);
   const [ref, W] = useWidth(520);
   const gid = useId().replace(/:/g, '');
@@ -81,7 +89,15 @@ export function LineChart({ series, labels, height = 200, yFormat = (v) => Strin
   };
   return (
     <figure className="chart" ref={ref}>
-      <svg viewBox={`0 0 ${W} ${height}`} width={W} height={height} role="img" aria-label={summary} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+      <svg
+        viewBox={`0 0 ${W} ${height}`}
+        width={W}
+        height={height}
+        role="img"
+        aria-label={summary}
+        onMouseMove={onMove}
+        onMouseLeave={() => setHover(null)}
+      >
         <defs>
           <linearGradient id={`g${gid}`} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="var(--accent)" stopOpacity="0.28" />
@@ -90,7 +106,13 @@ export function LineChart({ series, labels, height = 200, yFormat = (v) => Strin
         </defs>
         {highlight && (
           <g>
-            <rect className="chart-band" x={x(highlight.from)} y={pad.t} width={Math.max(2, x(highlight.to) - x(highlight.from))} height={height - pad.t - pad.b} />
+            <rect
+              className="chart-band"
+              x={x(highlight.from)}
+              y={pad.t}
+              width={Math.max(2, x(highlight.to) - x(highlight.from))}
+              height={height - pad.t - pad.b}
+            />
             {highlight.label && (
               <text className="chart-band-label" x={x(highlight.from) + 4} y={pad.t + 12}>
                 {highlight.label}
@@ -117,14 +139,33 @@ export function LineChart({ series, labels, height = 200, yFormat = (v) => Strin
           s.area ? <path key={`${s.id}-a`} d={area(s.values)} fill={`url(#g${gid})`} /> : null,
         )}
         {series.map((s) => (
-          <path key={s.id} d={path(s.values)} className={`chart-line tone-${s.tone}`} strokeDasharray={s.dashed ? '5 5' : undefined} />
+          <path
+            key={s.id}
+            d={path(s.values)}
+            className={`chart-line tone-${s.tone}`}
+            strokeDasharray={s.dashed ? '5 5' : undefined}
+          />
         ))}
         {hover !== null && (
           <g>
-            <line className="chart-cursor" x1={x(hover)} x2={x(hover)} y1={pad.t} y2={height - pad.b} />
+            <line
+              className="chart-cursor"
+              x1={x(hover)}
+              x2={x(hover)}
+              y1={pad.t}
+              y2={height - pad.b}
+            />
             {series.map((s) => {
               const v = s.values[hover];
-              return v === null || v === undefined ? null : <circle key={s.id} cx={x(hover)} cy={y(v)} r={3.5} className={`chart-dot tone-${s.tone}`} />;
+              return v === null || v === undefined ? null : (
+                <circle
+                  key={s.id}
+                  cx={x(hover)}
+                  cy={y(v)}
+                  r={3.5}
+                  className={`chart-dot tone-${s.tone}`}
+                />
+              );
             })}
           </g>
         )}
@@ -134,7 +175,10 @@ export function LineChart({ series, labels, height = 200, yFormat = (v) => Strin
           <span className="mono">
             {labels[hover]} ·{' '}
             {series
-              .map((s) => `${s.label} ${s.values[hover] === null || s.values[hover] === undefined ? '—' : yFormat(s.values[hover]!)}`)
+              .map(
+                (s) =>
+                  `${s.label} ${s.values[hover] === null || s.values[hover] === undefined ? '—' : yFormat(s.values[hover]!)}`,
+              )
               .join(' · ')}
           </span>
         ) : (
@@ -150,13 +194,33 @@ export function LineChart({ series, labels, height = 200, yFormat = (v) => Strin
   );
 }
 
-export function Sparkline({ values, tone = 'accent', label }: { values: Array<number | null>; tone?: Series['tone']; label: string }) {
+export function Sparkline({
+  values,
+  tone = 'accent',
+  label,
+}: {
+  values: Array<number | null>;
+  tone?: Series['tone'];
+  label: string;
+}) {
   const vals = values.map((v) => v ?? 0);
   const max = Math.max(1e-9, ...vals);
-  const pts = vals.map((v, i) => `${(i / Math.max(1, vals.length - 1)) * 100},${28 - (v / max) * 26}`).join(' ');
+  const pts = vals
+    .map((v, i) => `${(i / Math.max(1, vals.length - 1)) * 100},${28 - (v / max) * 26}`)
+    .join(' ');
   return (
-    <svg className="spark" viewBox="0 0 100 30" preserveAspectRatio="none" role="img" aria-label={label}>
-      <polyline points={pts} className={`chart-line tone-${tone}`} vectorEffect="non-scaling-stroke" />
+    <svg
+      className="spark"
+      viewBox="0 0 100 30"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
+    >
+      <polyline
+        points={pts}
+        className={`chart-line tone-${tone}`}
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }
@@ -170,7 +234,17 @@ export interface BarRow {
   tone?: 'accent' | 'bad' | 'ok' | 'muted' | 'warn';
 }
 
-export function BarList({ rows, max, onSelect, label }: { rows: BarRow[]; max?: number; onSelect?: (key: string) => void; label: string }) {
+export function BarList({
+  rows,
+  max,
+  onSelect,
+  label,
+}: {
+  rows: BarRow[];
+  max?: number;
+  onSelect?: (key: string) => void;
+  label: string;
+}) {
   const m = max ?? Math.max(1e-9, ...rows.map((r) => r.value));
   if (!rows.length) return <p className="empty">No data in scope.</p>;
   return (
@@ -181,7 +255,10 @@ export function BarList({ rows, max, onSelect, label }: { rows: BarRow[]; max?: 
             <span className="barlist__label">{r.label}</span>
             <span className="barlist__value mono">{r.display}</span>
             <span className="barlist__track" aria-hidden="true">
-              <span className={`barlist__fill tone-${r.tone ?? 'accent'}`} style={{ width: `${Math.max(2, (r.value / m) * 100)}%` }} />
+              <span
+                className={`barlist__fill tone-${r.tone ?? 'accent'}`}
+                style={{ width: `${Math.max(2, (r.value / m) * 100)}%` }}
+              />
             </span>
             {r.sub && <span className="barlist__sub">{r.sub}</span>}
           </>
@@ -211,7 +288,19 @@ export interface HeatCellView {
   title: string;
 }
 
-export function Heatmap({ rows, cols, cells, label, max }: { rows: Array<{ key: string; label: string }>; cols: number[]; cells: HeatCellView[]; label: string; max: number }) {
+export function Heatmap({
+  rows,
+  cols,
+  cells,
+  label,
+  max,
+}: {
+  rows: Array<{ key: string; label: string }>;
+  cols: number[];
+  cells: HeatCellView[];
+  label: string;
+  max: number;
+}) {
   const byKey = new Map(cells.map((c) => [`${c.row}|${c.col}`, c]));
   return (
     <div className="heatmap" role="table" aria-label={label}>
@@ -248,10 +337,28 @@ export function Heatmap({ rows, cols, cells, label, max }: { rows: Array<{ key: 
   );
 }
 
-export function Meter({ value, label, tone = 'accent' }: { value: number; label: string; tone?: 'accent' | 'bad' | 'ok' | 'warn' }) {
+export function Meter({
+  value,
+  label,
+  tone = 'accent',
+}: {
+  value: number;
+  label: string;
+  tone?: 'accent' | 'bad' | 'ok' | 'warn';
+}) {
   return (
-    <span className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)} aria-label={label}>
-      <span className={`meter__fill tone-${tone}`} style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }} />
+    <span
+      className="meter"
+      role="meter"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(value * 100)}
+      aria-label={label}
+    >
+      <span
+        className={`meter__fill tone-${tone}`}
+        style={{ width: `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` }}
+      />
     </span>
   );
 }

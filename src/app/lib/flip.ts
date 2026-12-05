@@ -23,7 +23,12 @@ const EASE = 'cubic-bezier(.22,.9,.24,1)';
 
 function docRect(el: Element) {
   const r = el.getBoundingClientRect();
-  return { left: r.left + window.scrollX, top: r.top + window.scrollY, width: r.width, height: r.height };
+  return {
+    left: r.left + window.scrollX,
+    top: r.top + window.scrollY,
+    width: r.width,
+    height: r.height,
+  };
 }
 
 export function capture(): void {
@@ -72,12 +77,23 @@ export function play(opts: { reducedMotion: boolean; scrollTop?: boolean }): voi
     if (prev) {
       const dx = prev.rect.left - next.left;
       const dy = Math.max(-vh, Math.min(vh, prev.rect.top - next.top));
-      const resized = Math.abs(prev.rect.width - next.width) > 2 || Math.abs(prev.rect.height - next.height) > 2;
+      const resized =
+        Math.abs(prev.rect.width - next.width) > 2 || Math.abs(prev.rect.height - next.height) > 2;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && !resized) return;
       el.animate(
         [
-          { transform: `translate(${dx}px, ${dy}px)`, width: `${prev.rect.width}px`, height: `${prev.rect.height}px`, zIndex: 5 },
-          { transform: 'translate(0, 0)', width: `${next.width}px`, height: `${next.height}px`, zIndex: 5 },
+          {
+            transform: `translate(${dx}px, ${dy}px)`,
+            width: `${prev.rect.width}px`,
+            height: `${prev.rect.height}px`,
+            zIndex: 5,
+          },
+          {
+            transform: 'translate(0, 0)',
+            width: `${next.width}px`,
+            height: `${next.height}px`,
+            zIndex: 5,
+          },
         ],
         { duration: DURATION, easing: EASE, delay: Math.min(i, 12) * 14 },
       );
@@ -87,7 +103,12 @@ export function play(opts: { reducedMotion: boolean; scrollTop?: boolean }): voi
           { opacity: 0, transform: 'translateY(14px) scale(.97)' },
           { opacity: 1, transform: 'none' },
         ],
-        { duration: 340, easing: EASE, delay: 140 + Math.min(entering++, 10) * 40, fill: 'backwards' },
+        {
+          duration: 340,
+          easing: EASE,
+          delay: 140 + Math.min(entering++, 10) * 40,
+          fill: 'backwards',
+        },
       );
     }
   });

@@ -22,9 +22,12 @@ const port = Number(process.env.PORT ?? 5173);
 createServer((req, res) => {
   const isAsset = /\.[a-z0-9]+(\?|$)/i.test(req.url ?? '');
   const path = isAsset ? req.url : '/index.html';
-  const proxy = request({ hostname: '127.0.0.1', port: esPort, path, method: req.method, headers: req.headers }, (r) => {
-    res.writeHead(r.statusCode ?? 200, r.headers);
-    r.pipe(res);
-  });
+  const proxy = request(
+    { hostname: '127.0.0.1', port: esPort, path, method: req.method, headers: req.headers },
+    (r) => {
+      res.writeHead(r.statusCode ?? 200, r.headers);
+      r.pipe(res);
+    },
+  );
   req.pipe(proxy);
 }).listen(port, () => console.log(`MorphOps dev server → http://localhost:${port}`));
