@@ -322,13 +322,12 @@ function IncidentBanner() {
 function SuggestionChip() {
   const sug = useApp((s) => s.suggestion);
   if (!sug) return null;
-  const label = paymentsDomain.intents.find((i) => i.id === sug.intent)?.label ?? sug.intent;
+  const gerund = paymentsDomain.intents.find((i) => i.id === sug.intent)?.gerund ?? sug.intent;
   return (
     <div className="suggestion" role="status">
       <Icon name="sparkle" size={16} />
       <span>
-        Looks like you’re <b>{label.toLowerCase()}</b> — morph?{' '}
-        <span className="muted">({sug.reason})</span>
+        Looks like you’re <b>{gerund}</b> — morph? <span className="muted">({sug.reason})</span>
       </span>
       <button type="button" className="btn btn--sm btn--primary" onClick={acceptSuggestion}>
         Morph

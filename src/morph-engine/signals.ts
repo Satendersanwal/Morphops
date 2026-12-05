@@ -71,6 +71,6 @@ export function inferFromBehaviour(
   return {
     intent: best[0],
     count: best[1].count,
-    reason: `You've interacted with ${best[1].count} ${def.label.toLowerCase()} panels in the last ${Math.round(windowMs / 1000)}s`,
+    reason: `${best[1].count} of your last interactions were with panels for ${def.gerund} (within ${Math.round(windowMs / 1000)}s)`,
   };
 }

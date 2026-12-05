@@ -345,7 +345,9 @@ export function detectWindows(
     start: dayStart + Math.max(0, r.s - (WINDOW_BUCKETS - 1)) * BUCKET_MIN * MINUTE,
     end: Math.min(now, dayStart + r.e * BUCKET_MIN * MINUTE),
     excess: r.excess,
-    ongoing: r.e >= cur + 1,
+    // "Ongoing" = still breaching or breached within the last hour (the rolling rate can dip
+    // below the limit for a moment while an incident is still live).
+    ongoing: r.e >= cur - 3,
   }));
 }
 
@@ -462,7 +464,7 @@ export function rootCause(ds: Dataset, f: Filter, now: number): RootCauseResult 
     .sort((a, b) => b.excess - a.excess || b.z - a.z);
 
   // Drill down: start from the segment explaining most excess; accept a more specific child
-  // while it still explains ≥ 75% of its parent's excess.
+  // while it still explains ≥ 60% of its parent's excess and is at least as significant (z).
   let top: Segment | null = significant[0] ?? null;
   for (let changed = true; top && changed; ) {
     changed = false;
@@ -474,8 +476,8 @@ export function rootCause(ds: Dataset, f: Filter, now: number): RootCauseResult 
           Object.keys(s.dims).length === keys.length + 1 &&
           keys.every((k) => s.dims[k] === parent.dims[k]),
       )
-      .sort((a, b) => b.excess - a.excess)[0];
-    if (child && child.excess >= 0.75 * parent.excess) {
+      .sort((a, b) => b.excess - a.excess || b.z - a.z)[0];
+    if (child && child.excess >= 0.6 * parent.excess && child.z >= parent.z) {
       top = child;
       changed = true;
     }

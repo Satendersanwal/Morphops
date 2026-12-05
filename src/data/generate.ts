@@ -37,7 +37,7 @@ export const SCENARIO = {
       code: 'TIMEOUT_REMITTER_BANK',
       from: 14 * 60 + 5,
       to: 15 * 60 + 45,
-      failProb: 0.85,
+      failProb: 0.95,
       todayOnly: true,
     },
     {
@@ -66,8 +66,8 @@ const METHOD_W: Array<[MethodCode, number]> = [
   ['WALLET', 0.08],
 ];
 const BANK_W: Array<[BankCode, number]> = [
-  ['SBI', 0.2],
-  ['HDFC', 0.17],
+  ['SBI', 0.18],
+  ['HDFC', 0.19],
   ['ICICI', 0.14],
   ['AXIS', 0.1],
   ['KOTAK', 0.08],
@@ -237,8 +237,8 @@ export function generateMinute(
     for (const inc of SCENARIO.incidents) {
       if (inc.todayOnly && daysAgo !== 0) continue;
       if (bank === inc.bank && method === inc.method && minute >= inc.from && minute < inc.to) {
-        // Ramp up over the first 10 minutes so the spike looks like a real degradation.
-        const ramp = Math.min(1, (minute - inc.from + 1) / 10);
+        // Ramp up over the first few minutes so the spike looks like a real degradation.
+        const ramp = Math.min(1, (minute - inc.from + 1) / 4);
         if (rng() < inc.failProb * ramp) forcedCode = inc.code;
       }
     }
