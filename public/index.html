@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>MorphOps — interfaces that reorganise around intent</title>
+    <meta name="description" content="MorphOps: an intent-adaptive payments operations console. Tell it what you're doing — the whole interface restructures: hierarchy, navigation, density and controls." />
+    <meta name="theme-color" content="#0a0e13" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="MorphOps — interfaces that reorganise around intent" />
+    <meta property="og:description" content="An intent-adaptive operations console with a domain-agnostic morph engine. SNH'26 · WebMorph." />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <script>
+      try {
+        var t = localStorage.getItem('morphops:v1:theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <noscript>MorphOps needs JavaScript: the interface is generated at runtime from a layout spec.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

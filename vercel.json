@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/((?!api/|assets/|favicon.svg|og.png|robots.txt).*)", "destination": "/index.html" }]
+}
