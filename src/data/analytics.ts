@@ -468,8 +468,10 @@ export function rootCause(ds: Dataset, f: Filter, now: number): RootCauseResult 
       });
     }
   }
+  // z ≥ 4 and ≥ 4 excess failures (and ≥ 20% of the window's excess): dozens of segments are
+  // tested, so a stricter bar than 3σ keeps one-off blips from being reported as a root cause.
   const significant = segments
-    .filter((s) => s.z >= 3 && s.excess >= 2)
+    .filter((s) => s.z >= 4 && s.excess >= 4 && (totalExcess <= 0 || s.share >= 0.2))
     .sort((a, b) => b.excess - a.excess || b.z - a.z);
 
   // Drill down: start from the segment explaining most excess; accept a more specific child
@@ -497,7 +499,7 @@ export function rootCause(ds: Dataset, f: Filter, now: number): RootCauseResult 
   const narrative = top
     ? `${top.label} explains ${Math.round(top.share * 100)}% of excess failures ${window.detected ? 'in the anomalous window' : 'in scope'} (${win}): ` +
       `${top.failures} of ${top.n} failed (${pct(top.rate)}) vs a ${pct(top.baseline)} baseline — ${top.lift.toFixed(1)}× lift, z = ${top.z.toFixed(1)}.`
-    : `No statistically significant failure segment in ${win}. Failure rate ${pct(inWin.length ? failures.length / inWin.length : 0)} is within normal range.`;
+    : `No statistically significant failure segment ${/^\d/.test(win) ? 'in' : 'for'} ${win}. Failure rate ${pct(inWin.length ? failures.length / inWin.length : 0)} is within normal range.`;
 
   return {
     window,

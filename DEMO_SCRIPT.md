@@ -3,9 +3,10 @@
 The submission form allows up to **5 minutes**. This script runs **3:00**, which leaves a buffer.
 
 **Setup before recording**
-- Run `npm run build && npm run start` (or use the Vercel URL), Chrome at 1440×900, dark theme, browser zoom 100%.
+- Run `npm run build && npm run start` (or use https://morphops.vercel.app), Chrome at 1440×900, dark theme, browser zoom 100%.
 - Open a fresh profile or clear site data so no learned preferences exist (or Inspector → Learned → *Reset all learning*).
-- Tabs ready: `/` (landing) · `/console?at=16:30&speed=1` · `/benchmark`.
+- Tabs ready: `/` (landing) · `/console?at=16:30&speed=1` · `/benchmark` (e.g. https://morphops.vercel.app/console?at=16:30&speed=1).
+- A ready-made 94-second recording of the guided demo (no voiceover) is in `docs/video/morphops-demo.mp4`; you can narrate over it instead of recording live.
 - Record with OBS, Loom or the built-in screen recorder at 1080p. Speak slowly; the captions in the guided demo help you pace.
 
 ---

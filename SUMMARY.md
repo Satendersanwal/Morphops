@@ -20,12 +20,11 @@ Verified on the build machine:
 
 ## What's incomplete or honest caveats
 
-- **Not run on your machine or on Vercel yet.** No lockfile could be generated offline, so the first `npm install` creates one. If anything fails, the fix is almost certainly a version range in `package.json`.
-- **Fonts** load from Google Fonts. On the build machine they were blocked, so screenshots use the fallback font (Inter). On your machine and on Vercel they will load.
+- **Deployed:** https://morphops.vercel.app (built by Vercel from this repo).
+- **Fonts** load from Google Fonts. The build machine couldn't reach them, so README screenshots use the fallback font (Inter); the live site uses the intended fonts.
 - **No Lighthouse score is claimed.** It couldn't be run here. The bundle is ≈134 kB gzipped JS.
 - **LLM resolver untested against the real API** (no key here). The app never needs it.
 - **Learning is per-browser** (`localStorage`). There are no accounts, by design.
-- README screenshot slots are placeholders (`docs/screens/*.png`). Add your own, or reuse the ones in the deck.
 
 ## How to run
 

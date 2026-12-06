@@ -106,7 +106,7 @@ threshold = p̄ + 3 * sqrt(p̄ * (1 - p̄) / n)   // p̄ = pooled 7-day rate for
 2. For every segment in `bank`, `method`, `errorCode`, `merchant`, `city` and their combinations (bank×method, bank×method×errorCode, …):
    - `baseline` = the same segment's failure rate over the trailing 7 days (or the same segment outside the window today);
    - `expected = n × baseline`, `excess = failures − expected`, `z = excess / sqrt(n·p·(1−p))`, `lift = rate / baseline`.
-3. Keep the significant segments (z ≥ 3, excess ≥ 2). Start from the one that explains the most excess and **drill down** to a more specific child while it still explains ≥ 75% of its parent's excess.
+3. Keep the significant segments: z ≥ 4, at least 4 excess failures, and at least 20% of the window's excess. Dozens of segments are tested, so the bar is stricter than 3σ to keep one-off blips out. Start from the one that explains the most excess and **drill down** to a more specific child while it still explains ≥ 60% of its parent's excess and is at least as significant.
 
 The result: *"HDFC Bank × UPI × Remitter bank timeout explains ~100% of excess failures … 82% failed vs a 0.24% baseline"*. Ask about the morning (“investigate failures between 10am and 11am”) and the **same code** finds the SBI incident. That is the proof it isn't hard-coded.
 

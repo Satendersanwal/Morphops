@@ -51,3 +51,13 @@ Every judgment call made while building MorphOps autonomously, and why.
 26. **The benchmark robot's static path is a lower bound.** It already knows the answer and only performs the minimum UI steps needed to *see* bank, method and error code. The MorphOps robot accepts the live banner. Both paths are printed on the page. Time for robot runs mostly reflects action count (fixed 600 ms pace), which the page says.
 27. **No Lighthouse score is claimed.** It could not be run on the build machine. Measures taken: one static bundle (≈134 kB gzipped JS), virtualised table, memoised analytics and no layout thrash outside morphs.
 28. **Optional LLM:** only intent, confidence and modifiers come from the model. Entities always come from the deterministic extractors, so exact time ranges and amounts never depend on an LLM.
+
+## Final polish (submission day)
+
+29. **Stricter root-cause bar:** a segment must have z ≥ 4, at least 4 excess failures and at least 20% of the window's excess. With dozens of segments tested, the earlier 3σ bar sometimes named a tiny blip (e.g. on a calm full-day range) as a root cause.
+30. **Readable windows:** ranges that span a day print as “yesterday” or “the selected period” instead of “00:00–00:00”. The executive narrative and KPIs only compare with last week for the unfiltered live view.
+31. **Fresh command bar per open:** the palette remounts on every open, and Ctrl/⌘+K always opens (Esc closes), so text from the previous command can never leak into the next one.
+32. **Morph confirmation pill** (“Morphed: Overview → Investigate failures · stepper · 9 panels”) is decorative and `aria-hidden`; screen readers get the `aria-live` announcement instead.
+33. **Static-host build** (`npm run build:static`): relative asset URLs and `#console` routes for hosts with no SPA rewrites. Vercel uses the normal build with path routes.
+34. **README visuals are reproducible:** charts are drawn from `docs/data/readme-data.json`, which `scripts/docs/export-data.ts` computes with the app's own code for a fixed date and time.
+
