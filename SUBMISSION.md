@@ -10,7 +10,7 @@ The SNH'26 submission form (snh.hiringspectov.com/submission) has 11 required fi
 
 **Project ID:** `SNH-WD-02` *(check your confirmation email in case a different project ID was issued)*
 
-**Full Name:** Aditya Singh
+**Full Name:** Satender
 
 **Email ID:** `<your registered email>`
 

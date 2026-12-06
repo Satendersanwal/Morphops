@@ -262,4 +262,4 @@ Server-synced preferences and team defaults · priors by role and time of day ·
 - **Libraries:** React, React DOM, Zod (runtime); esbuild, TypeScript, tsx, Prettier, Playwright (dev). Charts in this README: Python + matplotlib.
 - **Data:** fully synthetic and seeded (~110k simulated payments over 30 days). Bank names are used only for realism; merchants are fictional.
 
-<div align="center"><sub>MIT · Made for SNH’26 by Aditya Singh</sub></div>
+<div align="center"><sub>MIT · Made for SNH’26 by Satender</sub></div>
