@@ -253,7 +253,7 @@ Server-synced preferences and team defaults · priors by role and time of day ·
 
 ## 📚 Docs
 
-[LEARN.md](LEARN.md) (code tour) · [DECISIONS.md](DECISIONS.md) (every judgment call) · [PITCH.md](PITCH.md) (pitch + judge Q&A) · [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (video script) · [SUBMISSION.md](SUBMISSION.md) (form text)
+[LEARN.md](LEARN.md) (code tour) · [DECISIONS.md](DECISIONS.md) (every judgment call) · [PITCH.md](PITCH.md) (pitch + judge Q&A) · [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (video script) · [Pitch deck (PPTX)](docs/MorphOps-SNH26-Deck.pptx) · [PDF](docs/MorphOps-SNH26-Deck.pdf) · [SUBMISSION.md](SUBMISSION.md) (form text)
 
 ## 🤖 AI, third-party & data disclosure
 
