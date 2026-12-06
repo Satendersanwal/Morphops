@@ -1,5 +1,5 @@
 /** Landing page with a live mini-morph running the same engine on a different domain. */
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { createMorphEngine, defaultSignals, type LayoutSpec } from '../../morph-engine/index.ts';
 import { supportDomain } from '../../domains/support-desk/config.ts';
@@ -43,11 +43,40 @@ function MiniMorph() {
     () => (text.trim().length > 2 ? support.resolve(text, { clock: clock() }) : null),
     [text],
   );
+
+  // Autoplay: until the visitor touches it, the mini-console types a goal and morphs on its
+  // own every few seconds (skipped for prefers-reduced-motion).
+  const [touched, setTouched] = useState(false);
+  const runRef = useRef(run);
+  runRef.current = run;
+  useEffect(() => {
+    if (touched || reduced) return;
+    let i = 0;
+    let cancelled = false;
+    const timers: number[] = [];
+    const cycle = () => {
+      if (cancelled) return;
+      const goal = PRESETS[i % PRESETS.length]!;
+      i += 1;
+      for (let c = 1; c <= goal.length; c++)
+        timers.push(window.setTimeout(() => !cancelled && setText(goal.slice(0, c)), c * 32));
+      timers.push(
+        window.setTimeout(() => !cancelled && runRef.current(goal), goal.length * 32 + 450),
+      );
+      timers.push(window.setTimeout(cycle, goal.length * 32 + 3600));
+    };
+    timers.push(window.setTimeout(cycle, 1200));
+    return () => {
+      cancelled = true;
+      timers.forEach((t) => clearTimeout(t));
+    };
+  }, [touched, reduced]);
   const spec: LayoutSpec = state.spec;
-  const zones = spec.navigation.mode === 'stepper' ? [spec.zones[state.step]!] : spec.zones;
+  const zones = spec.zones;
+  const activeZone = spec.navigation.mode === 'stepper' ? spec.zones[state.step]?.id : null;
 
   return (
-    <div className="mini">
+    <div className="mini" onPointerDown={() => setTouched(true)} onFocus={() => setTouched(true)}>
       <form
         className="mini__form"
         onSubmit={(e: FormEvent<HTMLFormElement>) => {
@@ -109,7 +138,11 @@ function MiniMorph() {
             z.components.map((c) => (
               <div
                 key={c.widgetId}
-                className={clsx('mini__tile', `v-${c.variant}`)}
+                className={clsx(
+                  'mini__tile',
+                  `v-${c.variant}`,
+                  activeZone && activeZone !== z.id && 'is-dim',
+                )}
                 data-morph-id={`mini-${c.widgetId}`}
                 style={{
                   gridColumn: `span ${spec.navigation.mode === 'single-column' ? 12 : c.span}`,
@@ -172,6 +205,16 @@ const CAPS: Array<{ icon: IconName; title: string; text: string }> = [
   },
 ];
 
+// Facts about this codebase (counted from the source, not marketing numbers).
+const STATS: Array<[string, string]> = [
+  ['5', 'task workspaces'],
+  ['27', 'scored widgets'],
+  ['6', 'signal types'],
+  ['45', 'unit tests'],
+  ['0', 'API keys needed'],
+  ['100%', 'synthetic data'],
+];
+
 const PIPE = [
   'Signals',
   'Intent resolver',
@@ -213,6 +256,22 @@ export function Landing() {
             <h1>
               Interfaces that <em>reorganise</em> around what you’re trying to do.
             </h1>
+            <p
+              className="rotator"
+              aria-label="For example: chasing a UPI outage, triaging fraud, reconciling settlements, briefing the CEO, working on a phone"
+            >
+              <span className="rotator__lead">…like</span>
+              <span className="rotator__window" aria-hidden="true">
+                <span className="rotator__list">
+                  <span>chasing a UPI outage</span>
+                  <span>triaging fraud, one case at a time</span>
+                  <span>reconciling yesterday’s settlements</span>
+                  <span>briefing the CEO in four numbers</span>
+                  <span>working one-handed on a phone</span>
+                  <span>chasing a UPI outage</span>
+                </span>
+              </span>
+            </p>
             <p className="lede">
               MorphOps is a payments operations console that turns a sentence, a live signal or your
               behaviour into a validated layout spec. Information hierarchy, navigation, density and
@@ -233,6 +292,15 @@ export function Landing() {
           <div className="hero__demo" aria-label="Interactive mini-morph">
             <MiniMorph />
           </div>
+        </section>
+
+        <section className="stats" aria-label="At a glance">
+          {STATS.map(([n, label]) => (
+            <div key={label} className="stat">
+              <span className="stat__n">{n}</span>
+              <span className="stat__label">{label}</span>
+            </div>
+          ))}
         </section>
 
         <section className="pipeline" aria-labelledby="pipe-h">

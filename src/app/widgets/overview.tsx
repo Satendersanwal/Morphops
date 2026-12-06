@@ -8,7 +8,7 @@ import {
   failureRateSeries,
   groupBy,
   volumeByHour,
-  hasFilters,
+  isLiveScope,
 } from '../../data/analytics.ts';
 import { bankLabel, merchantLabel, methodLabel, fmtTime } from '../../data/model.ts';
 import { BarList, LineChart, Sparkline } from '../charts/Charts.tsx';
@@ -63,7 +63,7 @@ export function KpiVolume({ data, variant }: WidgetProps) {
       label="Volume today"
       value={inr(k.amount, true)}
       sub={`${num(k.count)} payments · vs last ${weekday(data.ds.dayStart)}`}
-      d={hasFilters(data.filter) ? undefined : { ...d, good: d.dir !== 'down' }}
+      d={!isLiveScope(data.filter) ? undefined : { ...d, good: d.dir !== 'down' }}
       spark={
         variant !== 'compact' ? (
           <Sparkline values={hours.map((h) => h.today)} label="Hourly volume today" />
@@ -90,7 +90,7 @@ export function KpiSuccess({ data }: WidgetProps) {
       value={pct(k.successRate, 2)}
       sub={`last week ${pct(lw, 2)}`}
       d={
-        hasFilters(data.filter)
+        !isLiveScope(data.filter)
           ? undefined
           : {
               text: `${diff >= 0 ? '+' : ''}${diff.toFixed(2)} pp`,
@@ -130,7 +130,7 @@ export function KpiLatency({ data }: WidgetProps) {
 
 export function VolumeTrend({ data, variant }: WidgetProps) {
   const hours = data.derive('volumeByHour', () => volumeByHour(data.ds, data.rows, data.now));
-  const filtered = hasFilters(data.filter);
+  const filtered = !isLiveScope(data.filter);
   return (
     <LineChart
       height={variant === 'compact' ? 150 : 200}
@@ -177,7 +177,7 @@ export function FailureRate({ data, variant }: WidgetProps) {
       : null;
   return (
     <div className="stack">
-      {live && !hasFilters(data.filter) && (
+      {live && !!isLiveScope(data.filter) && (
         <p className={`live-line ${live.breach ? 'is-bad' : ''}`}>
           <span className="dot" /> Now <b className="mono">{pct(live.rate)}</b> · threshold{' '}
           <span className="mono">{pct(live.threshold)}</span>

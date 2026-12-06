@@ -1,4 +1,7 @@
 // Production build: bundles the SPA with esbuild and copies static assets into dist/.
+//   node scripts/build.mjs          → dist/ for `npm run start` / Vercel (path routes: /console)
+//   node scripts/build.mjs --static → dist/ for any static host or sub-path, e.g. GitHub Pages
+//                                     (relative asset URLs + #console routes, no server needed)
 import { build } from 'esbuild';
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 
@@ -24,13 +27,23 @@ const result = await build({
 
 // Cache-bust asset URLs with the build time.
 const v = started.toString(36);
-const html = await readFile('dist/index.html', 'utf8');
-await writeFile(
-  'dist/index.html',
-  html
-    .replace('/assets/app.js', `/assets/app.js?v=${v}`)
-    .replace('/assets/app.css', `/assets/app.css?v=${v}`),
-);
+const staticHost = process.argv.includes('--static');
+let html = await readFile('dist/index.html', 'utf8');
+html = html
+  .replace('/assets/app.js', `/assets/app.js?v=${v}`)
+  .replace('/assets/app.css', `/assets/app.css?v=${v}`);
+if (staticHost) {
+  html = html
+    .replaceAll('"/assets/', '"assets/')
+    .replace('href="/favicon.svg"', 'href="favicon.svg"')
+    .replace('content="/og.png"', 'content="og.png"')
+    .replace(
+      '<meta charset="utf-8" />',
+      '<meta charset="utf-8" />\n    <meta name="morphops-router" content="hash" />',
+    );
+  await writeFile('dist/.nojekyll', '');
+}
+await writeFile('dist/index.html', html);
 
 const outputs = Object.entries(result.metafile.outputs)
   .filter(([f]) => !f.endsWith('.map'))

@@ -310,6 +310,8 @@ export async function runCommand(
 ): Promise<IntentResult> {
   const s = store.get();
   const clock = { now: s.simNow, tzOffsetMin: 330 };
+  // Close the palette straight away; it reopens only if we need to ask a clarifying question.
+  store.set({ paletteOpen: false });
   let result = engine.resolve(text, { clock, prefs: s.prefs, currentIntent: s.current.intent });
   const llm = await tryLlm(text, result).catch(() => null);
   if (llm) result = llm;

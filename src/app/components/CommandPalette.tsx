@@ -42,14 +42,23 @@ function speechCtor(): (new () => SpeechRecognitionLike) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+/** Mounts a fresh palette on every open, so text never leaks from the previous command. */
 export function CommandPalette() {
   const open = useApp((s) => s.paletteOpen);
   const seed = useApp((s) => s.paletteSeed);
+  const opens = useRef(0);
+  const wasOpen = useRef(false);
+  if (open && !wasOpen.current) opens.current += 1;
+  wasOpen.current = open;
+  return open ? <PaletteBody key={`${opens.current}|${seed}`} seed={seed} /> : null;
+}
+
+function PaletteBody({ seed }: { seed: string }) {
   const clarification = useApp((s) => s.clarification);
   const simNow = useApp((s) => s.simNow);
   const prefs = useApp((s) => s.prefs);
   const currentIntent = useApp((s) => s.current.intent);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(seed);
   const [cursor, setCursor] = useState(-1);
   const [listening, setListening] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -57,12 +66,9 @@ export function CommandPalette() {
   const recog = useRef<SpeechRecognitionLike | null>(null);
 
   useEffect(() => {
-    if (open) {
-      setText(seed);
-      setCursor(-1);
-      requestAnimationFrame(() => input.current?.focus());
-    } else recog.current?.stop();
-  }, [open, seed]);
+    requestAnimationFrame(() => input.current?.focus());
+    return () => recog.current?.stop();
+  }, []);
 
   const preview = useMemo(
     () =>
@@ -74,8 +80,6 @@ export function CommandPalette() {
   const list = text.trim()
     ? SUGGESTIONS.filter((s) => s.toLowerCase().includes(text.toLowerCase().slice(0, 12)))
     : SUGGESTIONS;
-
-  if (!open) return null;
 
   const close = () => store.set({ paletteOpen: false, clarification: null, paletteSeed: '' });
   const submit = async (value: string) => {

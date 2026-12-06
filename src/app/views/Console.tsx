@@ -1,5 +1,5 @@
 /** The adaptive console: shell, live monitor, banners, keyboard, and the spec-driven workspace. */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { fmtTime } from '../../data/model.ts';
 import { paymentsDomain } from '../../domains/payments/config.ts';
@@ -95,7 +95,8 @@ function useKeyboard(fraudCases: FraudCase[] | null) {
       const s = store.get();
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        store.set({ paletteOpen: !s.paletteOpen, clarification: null, paletteSeed: '' });
+        // Always opens (Esc closes): a second press while typing must never close it.
+        if (!s.paletteOpen) store.set({ paletteOpen: true, clarification: null, paletteSeed: '' });
         return;
       }
       const target = e.target as HTMLElement | null;
@@ -451,6 +452,43 @@ function WorkspaceHeader() {
   );
 }
 
+const PILL_VERB: Partial<Record<string, string>> = {
+  feedback: 'Re-ranked from your feedback',
+  rollback: 'Restored from the timeline',
+  device: 'Re-laid out for this device',
+  accessibility: 'Accessibility re-layout',
+  incident: 'Morphed for the live incident',
+  auto: 'Auto-morphed for the live incident',
+  suggestion: 'Morphed from your behaviour',
+};
+
+/** A brief, decorative confirmation of each morph (screen readers get the aria-live text). */
+function MorphPill() {
+  const latest = useApp((s) => s.timeline[0]);
+  const [shown, setShown] = useState<typeof latest | null>(null);
+  useEffect(() => {
+    if (!latest || latest.trigger === 'start') return;
+    setShown(latest);
+    const id = window.setTimeout(() => setShown(null), 2600);
+    return () => window.clearTimeout(id);
+  }, [latest?.n]);
+  if (!shown) return null;
+  const panels = shown.spec.zones.reduce((n, z) => n + z.components.length, 0);
+  const verb = PILL_VERB[shown.trigger] ?? 'Morphed';
+  return (
+    <div className="morph-pill" aria-hidden="true" key={shown.n}>
+      <span className="morph-pill__glyph" />
+      <span>
+        {verb}: {shown.from !== shown.spec.title && <span className="muted">{shown.from} → </span>}
+        <b>{shown.spec.title}</b>
+      </span>
+      <span className="mono morph-pill__meta">
+        {shown.spec.navigation.mode} · {panels} panels
+      </span>
+    </div>
+  );
+}
+
 function Toast() {
   const t = useApp((s) => s.toast);
   return (
@@ -515,6 +553,7 @@ export function Console() {
         </main>
         <Inspector />
       </div>
+      <MorphPill />
       <SuggestionChip />
       <button
         type="button"

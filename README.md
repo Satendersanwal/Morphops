@@ -1,187 +1,237 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="72" alt="MorphOps logo" />
+
 # MorphOps
 
-**Interfaces that reorganise around what you're trying to do.**
+### Interfaces that reorganise around what you're trying to do.
 
-MorphOps is an intent-adaptive operations console for an Indian digital-payments company (UPI, cards, netbanking, wallets). Tell it what you're doing, or let it infer the task from your behaviour and from live signals, and the whole interface restructures. Information hierarchy, navigation, interaction sequence, density and controls all change. It is not just responsive resizing.
+**Type a goal, hit a live incident, or just keep clicking: the whole console restructures.**
+Hierarchy, navigation, interaction sequence, density and controls change, not just the breakpoints.
 
-The console is the showcase. The product is the **Morph Engine**, a framework-agnostic TypeScript engine that turns *signals + intent* into a **validated Layout Spec** (JSON). Any renderer can draw that spec. Point it at a different domain config and it works unchanged. The landing page runs it on a support-desk domain to prove the point.
+[![Live demo](https://img.shields.io/badge/▶_live_demo-GitHub_Pages-ffc23d?style=for-the-badge)](https://satendersanwal.github.io/Morphops/)
+[![Demo video](https://img.shields.io/badge/🎬_demo_video-94_s-1b2531?style=for-the-badge)](docs/video/morphops-demo.mp4)
 
-> SpectoV National Hackathon 2026 · Web Development · **SNH-WD-02 “WebMorph: Interfaces That Reconfigure Around User Intent”** · individual entry.
->
-> **All data is synthetic.** It is generated in the browser from a seeded PRNG. No real payments, customers or bank systems are involved. Bank names are used only for realism. The incidents, notices and settlement files are fictional.
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
+![Zod](https://img.shields.io/badge/specs-Zod_validated-3068b7)
+![Tests](https://img.shields.io/badge/tests-45_unit_+_e2e-3ddc97)
+![No API key](https://img.shields.io/badge/API_keys_needed-0-ffc23d)
+![Data](https://img.shields.io/badge/data-100%25_synthetic-7d8d9e)
+
+**SpectoV National Hackathon 2026 · Web Development · SNH-WD-02 “WebMorph”**
+
+</div>
+
+<p align="center">
+  <img src="docs/morph.gif" width="100%" alt="MorphOps morphing live: a dense overview becomes a 4-step incident investigation, then a fraud queue, a reconciliation split view and an executive summary" />
+  <br/><sub>Real recording, no editing: overview → live incident → root cause → fraud queue → reconciliation → executive summary → back.</sub>
+</p>
 
 ---
 
-## The problem
+## ⚡ The 30-second version
 
-Ops dashboards are static. A payments-ops analyst sees the same 20 widgets whether they're watching traffic at 10 am, chasing a UPI failure spike at 2 pm, triaging fraud, or reconciling settlements. Each task needs a different interface: a different first panel, a different order of steps, different controls, different density. On a phone, or with low vision, it needs a different one again. Today people rebuild that interface in their heads, one tab and filter at a time.
+A payments-ops analyst chasing a **UPI failure spike** needs a different screen from one **reconciling settlements** or **briefing the CEO**, and a different one again on a **phone** or with **low vision**. Most dashboards show the same 20 widgets anyway.
 
-## Who it's for
+MorphOps turns *what you're trying to do* into a **validated Layout Spec** (JSON), and React draws only that spec. The intent can come from a sentence, a live signal or your behaviour. Panels **travel, resize and re-rank** into a task-shaped workspace. The root cause is **computed from the data**, every decision is **explainable**, every morph can be **undone**, and the layout **learns from your feedback**.
 
-Payment-operations engineers, support leads, finance/settlement teams, fraud analysts, and the executives who want a one-page summary.
+The console is the showcase. The product is the **Morph Engine**: a framework-agnostic TypeScript SDK that any dashboard can adopt by writing one config file.
 
-## The solution
+> All data is **synthetic**, generated in your browser from a seeded PRNG. No real payments, customers or bank systems are involved.
 
-```
-Signals → Intent Resolver → Task Plan → Prioritizer → Layout Spec (Zod) → Renderer → Feedback → (weights)
-```
+---
 
-| Stage | What it does | Where |
-|---|---|---|
-| **Signals** | Command bar text (⌘K / Ctrl+K, optional voice). Behaviour: repeated drilling into panels. Live urgency: a p-chart monitor on a simulated stream. Device: width, pointer, orientation. Accessibility: `prefers-reduced-motion`, `prefers-contrast`, or an in-app “I have low vision”. | `src/app/state.ts`, `src/morph-engine/signals.ts` |
-| **Intent resolver** | Offline NLU with no API key: normalisation → synonym lexicon → light stemming → TF-IDF cosine against intent “documents”. Extracts entities: time ranges (“since 2pm”, “last 7 days”), ₹ amounts (“above ₹5,000”, “2 lakh”), banks, methods, merchants, cities. Below 50% confidence it asks with clarification chips, and remembers your pick. | `src/morph-engine/resolver.ts`, `entities.ts`, `text.ts` |
-| **Task plan** | Each intent declares a navigation mode, density, zones (steps / panes / sections), controls and limits. Modifiers (accessibility) compose with any task. | `src/domains/payments/config.ts` |
-| **Prioritizer** | `score = relevance × urgency × learned preference × device fit`, per widget, with reasons. | `src/morph-engine/prioritizer.ts` |
-| **Layout Spec** | Top widgets get hierarchy (expanded variant, wide span, first slot). Mid widgets are compact. The rest fold into a tray and are never deleted. Validated by `LayoutSpecSchema` (Zod). | `src/morph-engine/composer.ts`, `types.ts` |
-| **Renderer** | React draws *only* the spec. A hand-written FLIP animator makes panels travel, resize and re-rank, and fades leaving panels into the tray. | `src/app/components/Workspace.tsx`, `src/app/lib/flip.ts` |
-| **Feedback** | 👍/👎 per layout. Pin, hide, promote, demote and drag-to-reorder per panel. Clarification picks and implicit interactions also count. Each event is a transparent weight update, persisted in `localStorage`. A Timeline offers one-click rollback. | `src/morph-engine/learning.ts` |
+## 🧭 Try it in 60 seconds
 
-### How it maps to the six required WD-02 capabilities
+| Do this | You'll see |
+|---|---|
+| Open the **[live demo](https://satendersanwal.github.io/Morphops/)** → **Play 90-second demo** | All six WD-02 capabilities, driving the real app (no video, no fake data) |
+| Console → <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> → `investigate HDFC UPI failures since 2pm` | Live intent, confidence and entity chips, then a 4-step investigation pre-filtered to your words |
+| Same box → `investigate failures between 10am and 11am` | A **different** root cause (SBI) from the same code, which proves it isn't hard-coded |
+| `I have low vision` | Accessibility composes with your current task: bigger, simpler, linear, announced |
+| Click 👎, hide a panel, drag one up | Inspector → **Learned** lists what changed and lets you forget it |
+| `/benchmark` → **Run robot** on both lanes | Clicks, navigations and time, counted by instrumentation |
 
-| WD-02 capability | Where to see it (≤ 3 min) | How it works |
-|---|---|---|
-| **Intent detection** | ⌘K → type “investigate HDFC UPI failures since 2pm”. The intent, its confidence bar and entity chips update live as you type. A vague query (“hmm the numbers”) gets clarification chips. Repeatedly clicking failure panels produces a “Looks like you're investigating failures — morph?” chip. | TF-IDF resolver + entity extractors + behaviour inference (`inferFromBehaviour`) + live p-chart monitor |
-| **Dynamic UI generation** | Each intent yields a structurally different spec: **sidebar** (overview), **stepper** (investigate), **queue** (fraud), **split** (reconciliation), **single-column** (executive / accessibility / phone). The **Spec JSON** tab shows the live object. | `composeLayout()` → Zod-validated `LayoutSpec` → spec-only renderer |
-| **Component prioritisation** | **Why this layout?** lists every widget's relevance × urgency × preference × device-fit score. Primary panels are expanded, the rest compact, and low scorers go to the tray. | `scoreWidgets()` + tiering in the composer |
-| **Task-specific navigation** | Investigate becomes *Failed transactions → Root cause → Related events → Resolution* with `[`/`]` keys. Fraud is one case at a time with **A / R / E / J / K**. Reconciliation is mismatches first with expected/settled panes. | Intent `navigation` + `zones` + `controls` |
-| **Real-time interface transformation** | Let the simulated clock run, or use the guided demo. The failure rate crosses its computed threshold, a banner offers to morph, and panels animate into the new arrangement. | Simulated stream (`extendToday`), `liveStatus()` p-chart, FLIP animator |
-| **User feedback & adaptation** | Hide or pin a panel, rate a layout 👎, or drag to reorder. The **Learned** tab lists each preference with *Forget*. The **Timeline** tab shows every morph with *Restore*. | `applyFeedback()` → persisted preference model → next `compose()` |
+---
 
-## Features
+## 🎯 The six WD-02 capabilities, each visible
 
-- **Five task workspaces** that differ in structure, not just filtering:
-  - **Overview**: 20 dense panels with sidebar navigation.
-  - **Investigate failures**: a 4-step workflow with a *really computed* root cause. Failures in the anomalous window are grouped by bank × method × error code and ranked by excess over each segment's 7-day baseline, with lift and z-scores. Related events are ranked by time overlap × entity match. The resolution step (retry, notify the bank, mark incident, export CSV) changes app state.
-  - **Fraud review**: a keyboard-first queue with an explainable logistic risk score built from velocity, amount vs usual, new device, failed probes, location spread, night-time and merchant risk.
-  - **Settlement reconciliation**: a real ledger ↔ bank-file join that classifies missing credits, amount and fee-rate mismatches, duplicates and unknown credits, with bulk resolve, dispute and export.
-  - **Executive summary**: low density, four big numbers, and a narrative where every figure is computed. Print-ready (`P`).
-- **Accessibility mode** composes with any task: 1.25× text, 48 px targets, at most 6 panels, linear navigation, high contrast. Every morph is announced via `aria-live`. Turn it on with “I have low vision”, “keyboard only” or “make text bigger”.
-- **Compound intents.** “investigate HDFC UPI failures since 2pm” pre-filters every widget. Filters are removable chips.
-- **Mobile is a real morph.** Single column, at most 8 panels, wide or high-effort widgets down-ranked, a compact stepper, a bottom-sheet command bar and a floating action button. A device-preview selector shows the phone and tablet morphs on a desktop.
-- **Explainability.** *Why this layout?*, *Spec JSON*, *Learned* and *Timeline* tabs.
-- **Live stream** with pause, speed (1×–120×) and URL control (`/console?at=15:10&speed=60`).
-- **Guided 90-second demo** (≈83 s). It drives the real app, which also makes it the recording path for the video.
-- **Benchmark page** (`/benchmark`). The same task runs in a conventional static dashboard and in MorphOps. Actions, navigations, keystrokes and time are counted by listeners on the arena. A robot can run either path, or you can.
-- **Optional LLM resolver** (`ANTHROPIC_API_KEY`). A server route asks a model for `{intent, confidence, modifiers}` in strict JSON validated with Zod. Any failure falls back to the offline resolver. Entities always come from the deterministic extractors.
-- Dark and light themes, loading, empty and error states (per-widget error boundary), and print styles.
+<table>
+<tr>
+<td width="50%"><img src="docs/screens/command-bar.png" alt="Command bar showing detected intent, confidence and entity chips"/></td>
+<td width="50%"><img src="docs/screens/root-cause.png" alt="Investigation stepper on the computed root-cause step"/></td>
+</tr>
+<tr>
+<td><b>1 · Intent detection.</b> An offline TF-IDF resolver with a synonym lexicon and entity extraction (banks, methods, merchants, cities, “since 2pm”, “above ₹5,000”). Below 50% confidence it asks with chips, and remembers your pick. Behaviour (“looks like you're investigating failures — morph?”) and a live p-chart monitor infer intent too.</td>
+<td><b>2 · Dynamic UI generation.</b> Each intent produces a structurally different, <b>Zod-validated Layout Spec</b>: zones, order, variants, spans, navigation mode, density, controls and accessibility flags. The renderer contains no layout logic of its own.</td>
+</tr>
+<tr>
+<td><img src="docs/screens/why-this-layout.png" alt="Why this layout panel with per-widget score breakdowns"/></td>
+<td><img src="docs/screens/fraud.png" alt="Fraud review queue with keyboard shortcuts"/></td>
+</tr>
+<tr>
+<td><b>3 · Component prioritisation.</b> <code>score = relevance × urgency × learned preference × device fit</code>, per widget, with reasons. Top panels <b>expand</b>, the next are <b>compact</b>, and the rest fold into a <b>tray</b> without being deleted. <b>Why this layout?</b> shows every number.</td>
+<td><b>4 · Task-specific navigation.</b> Sidebar (overview) · 4-step <b>stepper</b> (investigate, <kbd>[</kbd>/<kbd>]</kbd>) · keyboard <b>queue</b> (fraud, <kbd>A</kbd> <kbd>R</kbd> <kbd>E</kbd> <kbd>J</kbd> <kbd>K</kbd>) · <b>split</b> panes (reconciliation) · <b>single column</b> (executive, accessibility, phone).</td>
+</tr>
+<tr>
+<td><img src="docs/screens/overview-incident.png" alt="Overview with the live failure-spike banner offering to morph"/></td>
+<td><img src="docs/screens/timeline.png" alt="Morph timeline with restore buttons"/></td>
+</tr>
+<tr>
+<td><b>5 · Real-time transformation.</b> A simulated live stream feeds a p-chart monitor. When the failure rate crosses its <b>computed</b> threshold, a banner <i>asks</i> to morph (auto-morph is opt-in). Our own FLIP animator makes panels travel and resize, and leaving panels ghost out to the tray.</td>
+<td><b>6 · Feedback & adaptation.</b> 👍/👎, pin, hide, promote, demote, drag-to-reorder and clarification picks update a stored, inspectable preference model that measurably changes the next layout. A <b>Timeline</b> restores any earlier layout in one click.</td>
+</tr>
+</table>
 
-## Architecture
+---
+
+## 📈 Proof, computed (not claimed)
+
+Every chart below is drawn from numbers the app's own code computes (`npm run docs:assets` regenerates them from `scripts/docs/`).
+
+<img src="docs/charts/failure-rate.png" alt="Failure rate today with the computed p-chart threshold; two anomalous windows are shaded" width="100%"/>
+
+<img src="docs/charts/root-cause.png" alt="Root-cause segments ranked by lift and z-score; HDFC Bank × UPI × Remitter bank timeout highlighted" width="100%"/>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/charts/scores.png" alt="Prioritizer scores for the investigate intent during the incident"/></td>
+<td width="50%"><img src="docs/charts/layouts.png" alt="Panels on screen vs in the tray for each of the five layouts"/></td>
+</tr>
+</table>
+
+<img src="docs/charts/benchmark.png" alt="Benchmark: 9 actions in a static dashboard vs 4 in MorphOps" width="100%"/>
+
+<sub>Benchmark = robot runs of <code>/benchmark</code> on our build: the static robot already knows the answer, so its 9 actions are a <b>lower bound</b>. Times reflect a fixed 600 ms robot pace. Run it yourself for human numbers.</sub>
+
+---
+
+## 🖼️ The five workspaces
+
+| Overview · sidebar · 20 panels | Investigate · stepper · 9 panels |
+|---|---|
+| ![Overview](docs/screens/overview-light.png) | ![Resolution step](docs/screens/resolution.png) |
+| **Reconciliation · split · mismatches first** | **Executive · single column · print-ready** |
+| ![Reconciliation](docs/screens/reconciliation.png) | ![Executive summary](docs/screens/executive.png) |
+
+<table>
+<tr>
+<td width="56%"><img src="docs/screens/accessibility.png" alt="Accessibility mode: larger text and targets, fewer panels, linear navigation"/></td>
+<td width="22%"><img src="docs/screens/phone-overview.png" alt="Phone overview"/></td>
+<td width="22%"><img src="docs/screens/phone-root-cause.png" alt="Phone investigation"/></td>
+</tr>
+<tr>
+<td><b>“I have low vision”</b> composes with any task: 1.25× text, 48 px targets, ≤ 6 panels, linear navigation, high contrast, and every morph announced via <code>aria-live</code>.</td>
+<td colspan="2"><b>Phones get a real morph</b>: one column, ≤ 8 panels, wide or fiddly widgets down-ranked, a bottom-sheet command bar and a floating action button.</td>
+</tr>
+</table>
+
+---
+
+## 🧠 How it works
 
 ```mermaid
 flowchart LR
   subgraph Signals
     T[Command bar / voice]
-    B[Behaviour: interactions]
-    L[Live stream → p-chart monitor]
-    D[Device: width · pointer]
-    A[Accessibility: media queries · “low vision”]
+    B[Behaviour]
+    L[Live stream → p-chart]
+    D[Device]
+    A[Accessibility]
   end
-  T --> R[Intent Resolver<br/>TF-IDF + entities<br/>+ learned phrase boosts]
+  T --> R[Intent Resolver<br/>TF-IDF · entities · learned boosts]
   B --> S[Behaviour inference]
   R --> P[Task Plan<br/>nav mode · zones · controls]
   S --> P
+  A --> P
   P --> Z[Prioritizer<br/>relevance × urgency × preference × device]
   L --> Z
   D --> Z
-  A --> P
   Z --> C[Composer → Layout Spec]
-  C --> V{Zod validation}
-  V --> X[React renderer<br/>+ FLIP animator]
-  X --> F[Feedback<br/>👍👎 · pin · hide · reorder · corrections]
-  F --> M[(Preference model<br/>localStorage)]
+  C --> V{Zod}
+  V --> X[React renderer + FLIP animator]
+  X --> F[Feedback: 👍👎 pin hide reorder corrections]
+  F --> M[(Preference model)]
   M --> R
   M --> Z
 ```
 
-```
-src/
-  morph-engine/        Pure TypeScript SDK (no React, no DOM) — the product
-  domains/payments/    Showcase config: intents, 27 widgets, vocabulary, dictionaries
-  domains/support-desk/ Second domain proving the engine is domain-agnostic
-  data/                Seeded generator, analytics, root cause, fraud scoring, reconciliation
-  app/                 React renderer, FLIP animator, command bar, inspector, views
-tests/                 45 unit tests (node:test)
-e2e/                   Playwright happy-path script
-api/                   Optional LLM resolver routes (Vercel functions + local server)
-```
+| Stage | In one line | Code |
+|---|---|---|
+| Intent resolver | normalise → synonyms → stem → TF-IDF cosine vs each intent; confidence = similarity + margin; clarify below 0.5 | [`resolver.ts`](src/morph-engine/resolver.ts), [`entities.ts`](src/morph-engine/entities.ts) |
+| Prioritizer | four factors per widget, each with human-readable reasons | [`prioritizer.ts`](src/morph-engine/prioritizer.ts) |
+| Composer | tiering → zones → variants/spans → navigation → accessibility → `LayoutSpecSchema.parse()` | [`composer.ts`](src/morph-engine/composer.ts) |
+| Learning | explicit log-space weights; reorder computes the exact lift to reproduce your order | [`learning.ts`](src/morph-engine/learning.ts) |
+| Root cause | anomalous window → segments vs their own 7-day baseline → excess, lift, z → drill-down | [`analytics.ts`](src/data/analytics.ts) |
+| Animation | FLIP on the Web Animations API: travel, resize, stagger, ghost-out, reduced-motion aware | [`flip.ts`](src/app/lib/flip.ts) |
 
-## Tech stack and why
+**Domain-agnostic for real.** [`src/domains/support-desk/`](src/domains/support-desk/config.ts) is an unrelated product (a support desk) running on the same engine with zero engine changes. It's the self-playing mini-console on the landing page, and it's covered by tests.
 
-| Choice | Why |
-|---|---|
-| **TypeScript (strict)** | The engine is a contract-heavy SDK. Strict types plus `noUnusedLocals` act as our lint. |
-| **React 19** | The renderer. It is only a projection of the Layout Spec. |
-| **Zod** | Runtime validation of the Layout Spec, the persisted preference model and LLM output. |
-| **esbuild** | Sub-second production builds, one static bundle, no framework lock-in. |
-| **Hand-written FLIP animator** (Web Animations API) | Shared-layout morphs (travel, resize, ghost-out) without a dependency. It is ~150 lines and fully explainable, and it respects reduced motion. |
-| **Hand-written SVG charts, command palette, virtualised table and store** | Small, accessible and themeable. The store is ~30 lines on `useSyncExternalStore`. |
-| **node:test + tsx**, **Playwright** | Unit tests for the engine and data, plus one browser happy path. |
-| **Plain CSS with design tokens** | A “mission control” theme with dark and light modes, density and accessibility scaling through CSS variables. |
+New to the code? **[LEARN.md](LEARN.md)** is a 30-minute guided tour.
 
-Fonts: Bricolage Grotesque (display), IBM Plex Sans (UI), JetBrains Mono (data), from Google Fonts with local fallbacks.
+---
 
-## Run it locally (Node ≥ 20)
+## 🚀 Run it
 
 ```bash
 npm install
 npm run build
-npm run start          # → http://localhost:3000
+npm run start            # → http://localhost:3000
 ```
 
-Other scripts: `npm run dev` (watch mode on :5173), `npm test` (45 unit tests), `npm run e2e` (browser happy path; needs `npx playwright install chromium` once), `npm run typecheck`, `npm run lint`.
+No environment variables required. Also: `npm run dev` (watch mode) · `npm test` (45 unit tests) · `npm run e2e` (Playwright happy path; `npx playwright install chromium` once) · `npm run typecheck` · `npm run lint` · `npm run build:static` (any static host, e.g. GitHub Pages).
 
-No environment variables are required. See `.env.example` for the optional LLM resolver.
+Handy URLs: `/console?at=14:10&speed=60` (watch the spike arrive within ~20 s) · `/console?at=16:30` · `/benchmark`.
 
-Useful URLs: `/` landing · `/console` · `/console?at=15:10&speed=60` (start the simulated clock mid-incident) · `/benchmark`.
+**Deploy on Vercel:** import the repo; `vercel.json` sets build, output and SPA rewrites (framework preset: *Other*). Add `ANTHROPIC_API_KEY` only if you want the optional LLM resolver.
 
-## Deploy to Vercel
+**GitHub Pages:** `npm run build:static`, then publish `dist/` (it uses `#console` routes and relative assets).
 
-1. Push the repo to GitHub.
-2. In Vercel: **Add New → Project → Import** the repo. The included `vercel.json` sets the build command (`npm run build`), the output directory (`dist`) and the SPA rewrites. Leave the framework preset on **Other**.
-3. (Optional) Add `ANTHROPIC_API_KEY` under **Settings → Environment Variables** to enable the LLM resolver. `api/*.mjs` deploy as serverless functions automatically.
-4. Deploy, then open `/`, `/console` and `/benchmark`.
+---
 
-## Screenshots
+## 🧩 Built with
 
-> Replace with your own captures (e.g. from the guided demo).
+| | Why |
+|---|---|
+| **TypeScript (strict)** | The engine is a contract-heavy SDK; strict types + unused-code checks act as lint. |
+| **React 19** | The renderer is just a projection of the spec. |
+| **Zod** | Runtime validation of layout specs, the persisted preference model and LLM output. |
+| **esbuild** | One static bundle in under a second; ≈134 kB gzipped JS. |
+| **Our own FLIP animator, SVG charts, command palette, virtualised table, 30-line store** | No heavy dependencies, fully explainable, reduced-motion aware. |
+| **node:test + tsx · Playwright** | 45 unit tests for the engine and data, plus a browser happy path. |
 
-| Overview (sidebar, dense) | Investigate → Root cause (stepper) | Fraud review (queue) |
-|---|---|---|
-| `docs/screens/overview.png` | `docs/screens/root-cause.png` | `docs/screens/fraud.png` |
+Fonts: Bricolage Grotesque · IBM Plex Sans · JetBrains Mono.
 
-| Reconciliation (split) | Executive (single column) | Phone morph | Why this layout? |
-|---|---|---|---|
-| `docs/screens/recon.png` | `docs/screens/exec.png` | `docs/screens/phone.png` | `docs/screens/why.png` |
+## 📦 Scalability
 
-## Scalability & feasibility
+- **Engine as SDK:** no UI dependency, so a new dashboard is a `DomainConfig` (intents, widget metadata, synonyms, dictionaries).
+- **Spec-driven:** plain JSON, so it can be generated server-side, cached, A/B-tested, logged, or rendered by Vue or React Native.
+- **Server resolver option:** [`api/resolve.mjs`](api/_shared.mjs) shows an LLM behind the same schema, with the offline resolver as fallback.
+- **Multi-tenant:** per-tenant configs plus per-user preference models (small, inspectable JSON).
+- **Cheap at runtime:** the resolver is O(vocabulary) and scoring O(widgets), so microseconds per morph. Analytics are memoised and the long table is virtualised.
 
-- **The engine is an SDK.** `src/morph-engine/` has no React or DOM dependency. A new dashboard supplies a `DomainConfig` (intents, widget metadata, synonyms, dictionaries) and gets a resolver, a prioritizer, a validated spec and a learning loop. `src/domains/support-desk/` is a second domain that works with zero engine changes, and is covered by tests.
-- **Spec-driven rendering.** The Layout Spec is plain JSON with a Zod schema, so it can be produced server-side, cached, A/B-tested, logged for analytics, or rendered by another framework (Vue, native mobile).
-- **Server-side resolver option.** `api/resolve.mjs` shows the pattern: an LLM or a fine-tuned classifier behind the same schema, with the deterministic resolver as the always-available fallback.
-- **Multi-tenant.** Per-tenant `DomainConfig` plus per-user preference models keyed by tenant and user. The model is small, inspectable JSON, so syncing it to a backend is straightforward.
-- **Performance.** The resolver is O(vocabulary) per query and the prioritizer is O(widgets). Analytics are memoised by data version and filters. The failure table is virtualised. The production bundle is 428 kB minified (≈134 kB gzipped).
+## ⚖️ Honest limitations
 
-## Limitations (honest)
+- The data, the incidents, the bank notices and the bank settlement files are **synthetic**. The analytics that find them are real and never read the scenario config.
+- Retries are simulated (seeded outcome per payment).
+- The offline NLU is lexical. Clarification chips and learned phrase boosts cover gaps; the optional LLM route widens coverage.
+- Learning is per-browser (`localStorage`), with no accounts by design.
+- Benchmark robot paths are fixed and printed on the page; use *Try it yourself* for human numbers.
 
-- The data is synthetic. The incidents, the bank notices and the bank settlement files are generated or authored for the demo. The analytics that find them (root cause, related-event ranking, reconciliation, fraud scoring) are real computations and do not read the scenario config.
-- Retries are simulated: the outcome per payment comes from a seeded PRNG.
-- The offline NLU is lexical (TF-IDF + synonyms). It handles paraphrase within its vocabulary, and the clarification chips plus learned phrase boosts cover the rest. The optional LLM route improves coverage.
-- Learning is per-browser (`localStorage`). There is no account system by design ("no login required").
-- Behaviour inference is heuristic: ≥ 3 interactions in 90 s with widgets that belong to another intent.
-- The benchmark robot follows a fixed minimal path. Use **Try it yourself** for human numbers.
-- Not yet measured with Lighthouse on a deployed URL. Fonts load from Google Fonts, so offline machines fall back to system fonts.
+## 🗺️ Roadmap
 
-## Roadmap
+Server-synced preferences and team defaults · priors by role and time of day · a visual DomainConfig editor · morph analytics (which layouts resolve incidents fastest) · Vue and React Native renderers for the same spec.
 
-Server-persisted preference models and team-level defaults · learned intent priors from time of day and role · a visual DomainConfig editor · OpenTelemetry-style morph analytics (which layouts lead to faster resolution) · Vue and React Native renderers for the same spec.
+## 📚 Docs
 
-## AI, third-party and data disclosure
+[LEARN.md](LEARN.md) (code tour) · [DECISIONS.md](DECISIONS.md) (every judgment call) · [PITCH.md](PITCH.md) (pitch + judge Q&A) · [DEMO_SCRIPT.md](DEMO_SCRIPT.md) (video script) · [SUBMISSION.md](SUBMISSION.md) (form text)
 
-- **AI coding assistance:** this project was built with significant help from an AI coding assistant (Anthropic's Claude) for code generation, testing and documentation. The participant reviewed it and can explain every part (see `LEARN.md`).
-- **Runtime AI:** none by default. The intent resolver is deterministic and offline. An optional LLM resolver (Anthropic API) runs only if `ANTHROPIC_API_KEY` is set.
-- **Libraries:** React, React DOM, Zod (runtime); esbuild, TypeScript, tsx, Prettier, Playwright (development).
-- **Data:** a fully synthetic, seeded dataset (~110k simulated payments over 30 days). There are no external datasets.
+## 🤖 AI, third-party & data disclosure
 
-## License
+- **AI coding assistance:** built with significant help from an AI coding assistant (Anthropic's Claude) for code, tests and docs. The participant reviewed it and can explain every part (see LEARN.md).
+- **Runtime AI:** none by default. The resolver is deterministic and offline. The optional LLM resolver runs only with `ANTHROPIC_API_KEY`.
+- **Libraries:** React, React DOM, Zod (runtime); esbuild, TypeScript, tsx, Prettier, Playwright (dev). Charts in this README: Python + matplotlib.
+- **Data:** fully synthetic and seeded (~110k simulated payments over 30 days). Bank names are used only for realism; merchants are fictional.
 
-MIT
+<div align="center"><sub>MIT · Made for SNH’26 by Aditya Singh</sub></div>

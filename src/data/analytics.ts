@@ -93,6 +93,8 @@ export function scope(
 
 export const hasFilters = (f: Filter) =>
   Boolean(f.bank || f.method || f.merchant || f.city || f.amount);
+/** Week-over-week and live comparisons only make sense for the unfiltered "today so far". */
+export const isLiveScope = (f: Filter) => !hasFilters(f) && !f.range;
 
 // ---------------------------------------------------------------------------------------------
 // KPIs
@@ -386,6 +388,13 @@ function baselineRate(
   return fallback;
 }
 
+/** "14:00–15:45", or "yesterday" / "the selected period" for ranges that span days. */
+export function windowLabel(start: number, end: number, dayStart: number): string {
+  if (end - start >= 20 * 3600_000)
+    return start < dayStart && end <= dayStart + 60_000 ? 'yesterday' : 'the selected period';
+  return `${fmtTime(start)}–${fmtTime(end)}`;
+}
+
 export function rootCause(ds: Dataset, f: Filter, now: number): RootCauseResult {
   const series = failureRateSeries(ds, scope(ds, f, now, ['range']), now);
   const window = f.range ? { ...f.range, detected: false } : detectWindow(series, ds.dayStart, now);
@@ -484,7 +493,7 @@ export function rootCause(ds: Dataset, f: Filter, now: number): RootCauseResult 
   }
 
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
-  const win = `${fmtTime(window.start)}–${fmtTime(window.end)}`;
+  const win = windowLabel(window.start, window.end, ds.dayStart);
   const narrative = top
     ? `${top.label} explains ${Math.round(top.share * 100)}% of excess failures ${window.detected ? 'in the anomalous window' : 'in scope'} (${win}): ` +
       `${top.failures} of ${top.n} failed (${pct(top.rate)}) vs a ${pct(top.baseline)} baseline — ${top.lift.toFixed(1)}× lift, z = ${top.z.toFixed(1)}.`

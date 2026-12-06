@@ -1,0 +1,653 @@
+{
+  "meta": {
+    "date": "2026-12-06",
+    "at": "16:30 IST",
+    "todayRows": 2282,
+    "yesterdayRows": 3708
+  },
+  "failure": [
+    {
+      "t": "06:00",
+      "rate": 0.06896551724137931,
+      "threshold": 0.1306866376223757,
+      "breach": false
+    },
+    {
+      "t": "06:15",
+      "rate": 0.027777777777777776,
+      "threshold": 0.10202640831020977,
+      "breach": false
+    },
+    {
+      "t": "06:30",
+      "rate": 0.03225806451612903,
+      "threshold": 0.09828116139249535,
+      "breach": false
+    },
+    {
+      "t": "06:45",
+      "rate": 0.08571428571428572,
+      "threshold": 0.10286807503923394,
+      "breach": false
+    },
+    {
+      "t": "07:00",
+      "rate": 0.0425531914893617,
+      "threshold": 0.10353923538649636,
+      "breach": false
+    },
+    {
+      "t": "07:15",
+      "rate": 0,
+      "threshold": 0.09513979126606528,
+      "breach": false
+    },
+    {
+      "t": "07:30",
+      "rate": 0.045454545454545456,
+      "threshold": 0.09318022478743815,
+      "breach": false
+    },
+    {
+      "t": "07:45",
+      "rate": 0.05263157894736842,
+      "threshold": 0.09047468224299246,
+      "breach": false
+    },
+    {
+      "t": "08:00",
+      "rate": 0.015151515151515152,
+      "threshold": 0.07169842621131975,
+      "breach": false
+    },
+    {
+      "t": "08:15",
+      "rate": 0.024691358024691357,
+      "threshold": 0.0672447153482302,
+      "breach": false
+    },
+    {
+      "t": "08:30",
+      "rate": 0.047058823529411764,
+      "threshold": 0.08286913334259866,
+      "breach": false
+    },
+    {
+      "t": "08:45",
+      "rate": 0.0392156862745098,
+      "threshold": 0.0860964656295235,
+      "breach": false
+    },
+    {
+      "t": "09:00",
+      "rate": 0.03636363636363636,
+      "threshold": 0.07781432770692681,
+      "breach": false
+    },
+    {
+      "t": "09:15",
+      "rate": 0.037383177570093455,
+      "threshold": 0.07123744315948774,
+      "breach": false
+    },
+    {
+      "t": "09:30",
+      "rate": 0.0380952380952381,
+      "threshold": 0.09300697778295862,
+      "breach": false
+    },
+    {
+      "t": "09:45",
+      "rate": 0.061224489795918366,
+      "threshold": 0.10176599189273494,
+      "breach": false
+    },
+    {
+      "t": "10:00",
+      "rate": 0.0392156862745098,
+      "threshold": 0.06510640264274792,
+      "breach": false
+    },
+    {
+      "t": "10:15",
+      "rate": 0.07017543859649122,
+      "threshold": 0.06000068619457169,
+      "breach": true
+    },
+    {
+      "t": "10:30",
+      "rate": 0.0847457627118644,
+      "threshold": 0.0695680299746899,
+      "breach": true
+    },
+    {
+      "t": "10:45",
+      "rate": 0.08264462809917356,
+      "threshold": 0.07025789687577472,
+      "breach": true
+    },
+    {
+      "t": "11:00",
+      "rate": 0.06956521739130435,
+      "threshold": 0.07041449360807939,
+      "breach": false
+    },
+    {
+      "t": "11:15",
+      "rate": 0.017543859649122806,
+      "threshold": 0.0714513339635709,
+      "breach": false
+    },
+    {
+      "t": "11:30",
+      "rate": 0.034782608695652174,
+      "threshold": 0.07740120326482812,
+      "breach": false
+    },
+    {
+      "t": "11:45",
+      "rate": 0.05511811023622047,
+      "threshold": 0.0723439625344496,
+      "breach": false
+    },
+    {
+      "t": "12:00",
+      "rate": 0.04477611940298507,
+      "threshold": 0.08380848584804658,
+      "breach": false
+    },
+    {
+      "t": "12:15",
+      "rate": 0.021739130434782608,
+      "threshold": 0.08533540886365833,
+      "breach": false
+    },
+    {
+      "t": "12:30",
+      "rate": 0.0136986301369863,
+      "threshold": 0.08441191614638395,
+      "breach": false
+    },
+    {
+      "t": "12:45",
+      "rate": 0.03597122302158273,
+      "threshold": 0.08906882247713266,
+      "breach": false
+    },
+    {
+      "t": "13:00",
+      "rate": 0.056910569105691054,
+      "threshold": 0.08496074129855027,
+      "breach": false
+    },
+    {
+      "t": "13:15",
+      "rate": 0.041666666666666664,
+      "threshold": 0.08945818615796887,
+      "breach": false
+    },
+    {
+      "t": "13:30",
+      "rate": 0.022556390977443608,
+      "threshold": 0.0788315532830623,
+      "breach": false
+    },
+    {
+      "t": "13:45",
+      "rate": 0.03125,
+      "threshold": 0.07962714963368156,
+      "breach": false
+    },
+    {
+      "t": "14:00",
+      "rate": 0.08737864077669903,
+      "threshold": 0.09698472859206889,
+      "breach": false
+    },
+    {
+      "t": "14:15",
+      "rate": 0.12371134020618557,
+      "threshold": 0.10010792161371454,
+      "breach": true
+    },
+    {
+      "t": "14:30",
+      "rate": 0.1308411214953271,
+      "threshold": 0.08754970493064967,
+      "breach": true
+    },
+    {
+      "t": "14:45",
+      "rate": 0.14035087719298245,
+      "threshold": 0.08696966033565624,
+      "breach": true
+    },
+    {
+      "t": "15:00",
+      "rate": 0.17073170731707318,
+      "threshold": 0.08723700097339263,
+      "breach": true
+    },
+    {
+      "t": "15:15",
+      "rate": 0.17857142857142858,
+      "threshold": 0.08012616622774396,
+      "breach": true
+    },
+    {
+      "t": "15:30",
+      "rate": 0.10185185185185185,
+      "threshold": 0.08632512250929307,
+      "breach": true
+    },
+    {
+      "t": "15:45",
+      "rate": 0.05714285714285714,
+      "threshold": 0.09419905500626388,
+      "breach": false
+    },
+    {
+      "t": "16:00",
+      "rate": 0.04597701149425287,
+      "threshold": 0.07700054075469036,
+      "breach": false
+    },
+    {
+      "t": "16:15",
+      "rate": 0.0196078431372549,
+      "threshold": 0.07578662357527194,
+      "breach": false
+    },
+    {
+      "t": "16:30",
+      "rate": 0,
+      "threshold": 0.10483219614094992,
+      "breach": false
+    }
+  ],
+  "volume": [
+    {
+      "hour": 0,
+      "today": 38,
+      "baseline": 40
+    },
+    {
+      "hour": 1,
+      "today": 24,
+      "baseline": 29
+    },
+    {
+      "hour": 2,
+      "today": 24,
+      "baseline": 27
+    },
+    {
+      "hour": 3,
+      "today": 17,
+      "baseline": 22
+    },
+    {
+      "hour": 4,
+      "today": 36,
+      "baseline": 31
+    },
+    {
+      "hour": 5,
+      "today": 38,
+      "baseline": 35
+    },
+    {
+      "hour": 6,
+      "today": 71,
+      "baseline": 70
+    },
+    {
+      "hour": 7,
+      "today": 115,
+      "baseline": 123
+    },
+    {
+      "hour": 8,
+      "today": 183,
+      "baseline": 175
+    },
+    {
+      "hour": 9,
+      "today": 205,
+      "baseline": 222
+    },
+    {
+      "hour": 10,
+      "today": 235,
+      "baseline": 245
+    },
+    {
+      "hour": 11,
+      "today": 241,
+      "baseline": 266
+    },
+    {
+      "hour": 12,
+      "today": 277,
+      "baseline": 250
+    },
+    {
+      "hour": 13,
+      "today": 248,
+      "baseline": 262
+    },
+    {
+      "hour": 14,
+      "today": 211,
+      "baseline": 235
+    },
+    {
+      "hour": 15,
+      "today": 217,
+      "baseline": 222
+    },
+    {
+      "hour": 16,
+      "today": 102,
+      "baseline": 223
+    },
+    {
+      "hour": 17,
+      "today": null,
+      "baseline": 231
+    },
+    {
+      "hour": 18,
+      "today": null,
+      "baseline": 268
+    },
+    {
+      "hour": 19,
+      "today": null,
+      "baseline": 294
+    },
+    {
+      "hour": 20,
+      "today": null,
+      "baseline": 281
+    },
+    {
+      "hour": 21,
+      "today": null,
+      "baseline": 240
+    },
+    {
+      "hour": 22,
+      "today": null,
+      "baseline": 147
+    },
+    {
+      "hour": 23,
+      "today": null,
+      "baseline": 82
+    }
+  ],
+  "rootCause": {
+    "top": "HDFC Bank × UPI × Remitter bank timeout",
+    "narrative": "HDFC Bank × UPI × Remitter bank timeout explains 100% of excess failures in the anomalous window (14:00–15:45): 42 of 47 failed (89.4%) vs a 0.2% baseline — 365.2× lift, z = 123.7.",
+    "ranking": [
+      {
+        "label": "HDFC Bank",
+        "lift": 27.94130177514793,
+        "z": 34.225288058524576,
+        "share": 1,
+        "rate": 0.676923076923077,
+        "baseline": 0.024226612001490868
+      },
+      {
+        "label": "UPI × Remitter bank timeout",
+        "lift": 48.10664325431665,
+        "z": 44.61453376760479,
+        "share": 1,
+        "rate": 0.16862745098039217,
+        "baseline": 0.003505284084963901
+      },
+      {
+        "label": "HDFC Bank × UPI × Remitter bank timeout",
+        "lift": 365.19148936170217,
+        "z": 123.6591111599306,
+        "share": 1,
+        "rate": 0.8936170212765957,
+        "baseline": 0.0024469820554649264
+      },
+      {
+        "label": "HDFC Bank × Remitter bank timeout",
+        "lift": 266.712426035503,
+        "z": 105.57026153063917,
+        "share": 1,
+        "rate": 0.6461538461538462,
+        "baseline": 0.002422661200149087
+      },
+      {
+        "label": "Remitter bank timeout",
+        "lift": 35.202966841186736,
+        "z": 37.86202510323428,
+        "share": 1,
+        "rate": 0.112565445026178,
+        "baseline": 0.003197612449371136
+      },
+      {
+        "label": "HDFC Bank × UPI",
+        "lift": 42.137479541734855,
+        "z": 41.512860422635015,
+        "share": 1,
+        "rate": 0.8936170212765957,
+        "baseline": 0.021207177814029365
+      },
+      {
+        "label": "UPI",
+        "lift": 6.80110530698766,
+        "z": 15.460941986567432,
+        "share": 0.9917460371143486,
+        "rate": 0.1843137254901961,
+        "baseline": 0.027100554567332846
+      },
+      {
+        "label": "MetroRide",
+        "lift": 5.384615384615385,
+        "z": 6.084869844593311,
+        "share": 0.20144114516144826,
+        "rate": 0.19230769230769232,
+        "baseline": 0.03571428571428571
+      }
+    ]
+  },
+  "morning": {
+    "narrative": "State Bank of India × UPI × Network error explains 73% of excess failures in scope (10:00–11:00): 8 of 36 failed (22.2%) vs a 0.2% baseline — 131.6× lift, z = 32.2.",
+    "top": "State Bank of India × UPI × Network error"
+  },
+  "scores": [
+    {
+      "widgetId": "failed-txns",
+      "relevance": 1,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.6,
+      "reasons": [
+        "declared 1 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "resolution",
+      "relevance": 1,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.6,
+      "reasons": [
+        "declared 1 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "root-cause",
+      "relevance": 1,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.6,
+      "reasons": [
+        "declared 1 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "related-events",
+      "relevance": 0.95,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.52,
+      "reasons": [
+        "declared 0.95 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "failure-rate",
+      "relevance": 0.92,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.472,
+      "reasons": [
+        "declared 0.92 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "failure-heatmap",
+      "relevance": 0.85,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.36,
+      "reasons": [
+        "declared 0.85 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "error-codes",
+      "relevance": 0.8,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.28,
+      "reasons": [
+        "declared 0.8 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "incident-log",
+      "relevance": 0.7,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 1.12,
+      "reasons": [
+        "declared 0.7 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "kpi-failed",
+      "relevance": 0.55,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 0.88,
+      "reasons": [
+        "declared 0.55 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "kpi-success",
+      "relevance": 0.5,
+      "urgency": 1.6,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 0.8,
+      "reasons": [
+        "declared 0.5 for Investigate failures",
+        "live urgency ×1.6"
+      ]
+    },
+    {
+      "widgetId": "bank-health",
+      "relevance": 0.75,
+      "urgency": 1,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 0.75,
+      "reasons": [
+        "declared 0.75 for Investigate failures"
+      ]
+    },
+    {
+      "widgetId": "city-split",
+      "relevance": 0.02,
+      "urgency": 1,
+      "preference": 1,
+      "deviceFit": 1,
+      "total": 0.02,
+      "reasons": []
+    }
+  ],
+  "layouts": [
+    {
+      "intent": "Overview",
+      "nav": "sidebar",
+      "density": "compact",
+      "panels": 20,
+      "zones": 5,
+      "tray": 7
+    },
+    {
+      "intent": "Investigate failures",
+      "nav": "stepper",
+      "density": "regular",
+      "panels": 9,
+      "zones": 4,
+      "tray": 18
+    },
+    {
+      "intent": "Fraud review",
+      "nav": "queue",
+      "density": "regular",
+      "panels": 3,
+      "zones": 3,
+      "tray": 24
+    },
+    {
+      "intent": "Settlement reconciliation",
+      "nav": "split",
+      "density": "compact",
+      "panels": 4,
+      "zones": 3,
+      "tray": 23
+    },
+    {
+      "intent": "Executive summary",
+      "nav": "single-column",
+      "density": "comfortable",
+      "panels": 4,
+      "zones": 3,
+      "tray": 23
+    }
+  ],
+  "fraud": 40,
+  "recon": {
+    "mismatches": 71,
+    "diff": -13529.76
+  }
+}

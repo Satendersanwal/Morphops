@@ -2,7 +2,7 @@
   "name": "morphops",
   "version": "1.0.0",
   "private": true,
-  "description": "MorphOps — an intent-adaptive operations console. Interfaces that reconfigure around what you are trying to do.",
+  "description": "MorphOps \u2014 an intent-adaptive operations console. Interfaces that reconfigure around what you are trying to do.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -16,7 +16,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "tsc --noEmit -p tsconfig.json && prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\"",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.ts\" \"scripts/**/*.mjs\"",
-    "e2e": "node e2e/happy-path.mjs"
+    "e2e": "node e2e/happy-path.mjs",
+    "build:static": "node scripts/build.mjs --static",
+    "docs:assets": "node --import tsx scripts/docs/export-data.ts && python3 scripts/docs/charts.py && node scripts/docs/screens.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
