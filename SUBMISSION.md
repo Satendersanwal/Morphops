@@ -34,7 +34,9 @@ The SNH'26 submission form (snh.hiringspectov.com/submission) has 11 required fi
 
 **PPT (Drive Link):** `<upload MorphOps-deck.pdf (or .pptx) to Google Drive → Share → “Anyone with the link: Viewer” → paste link>`
 
-**GitHub / Source Code Repository Link:** `<https://github.com/<you>/morphops>`
+**GitHub / Source Code Repository Link:** https://github.com/Satendersanwal/Morphops
+
+**Live demo (mention in Proposed Solution or the PPT):** https://morphops.vercel.app
 
 **Demo Video:** `<YouTube (unlisted) or Drive link, ≤ 5 minutes; follow DEMO_SCRIPT.md>`
 

@@ -51,9 +51,9 @@ Handy URL: `/console?at=14:10&speed=60` makes the live spike arrive within ~20 s
 ## Checklist: what you must do manually
 
 - [ ] Unzip, `npm install && npm run build && npm run start`, and click through `/`, `/console`, `/benchmark`.
-- [ ] `git remote add origin https://github.com/<you>/morphops.git && git push -u origin main`. The repo already has commits; keep it public or give the judges access.
-- [ ] Deploy on Vercel: Import the repo; `vercel.json` handles build, output and rewrites. Open the deployed `/console` once.
-- [ ] Record the video with DEMO_SCRIPT.md (3:00; the limit is 5:00). Upload it to YouTube (unlisted) or Drive with “Anyone with the link”.
+- [x] Pushed to GitHub: https://github.com/Satendersanwal/Morphops
+- [x] Deployed on Vercel: https://morphops.vercel.app
+- [ ] Video: either upload `docs/video/morphops-demo.mp4` (94 s, recorded from the app, no voiceover) or record your own narrated version with DEMO_SCRIPT.md (limit 5:00). Upload to YouTube (unlisted) or Drive with “Anyone with the link”.
 - [ ] Deck: open the MorphOps deck, fill the three links on the last slide, export as **PowerPoint or PDF**, upload to Google Drive, share as “Anyone with the link: Viewer”.
 - [ ] Fill the form using SUBMISSION.md: Registration ID, Project ID (check your email; I put `SNH-WD-02` as a guess), email, mobile, and the three links.
 - [ ] Skim LEARN.md (30 min) so you can explain every part.

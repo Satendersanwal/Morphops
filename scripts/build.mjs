@@ -36,7 +36,7 @@ if (staticHost) {
   html = html
     .replaceAll('"/assets/', '"assets/')
     .replace('href="/favicon.svg"', 'href="favicon.svg"')
-    .replace('content="/og.png"', 'content="og.png"')
+    .replace(/<link rel="canonical"[^>]*>\n\s*/, '')
     .replace(
       '<meta charset="utf-8" />',
       '<meta charset="utf-8" />\n    <meta name="morphops-router" content="hash" />',

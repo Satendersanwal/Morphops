@@ -9,7 +9,7 @@
 **Type a goal, hit a live incident, or just keep clicking: the whole console restructures.**
 Hierarchy, navigation, interaction sequence, density and controls change, not just the breakpoints.
 
-[![Live demo](https://img.shields.io/badge/▶_live_demo-GitHub_Pages-ffc23d?style=for-the-badge)](https://satendersanwal.github.io/Morphops/)
+[![Live demo](https://img.shields.io/badge/▶_live_demo-morphops.vercel.app-ffc23d?style=for-the-badge)](https://morphops.vercel.app/)
 [![Demo video](https://img.shields.io/badge/🎬_demo_video-94_s-1b2531?style=for-the-badge)](docs/video/morphops-demo.mp4)
 
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
@@ -27,6 +27,32 @@ Hierarchy, navigation, interaction sequence, density and controls change, not ju
   <img src="docs/morph.gif" width="100%" alt="MorphOps morphing live: a dense overview becomes a 4-step incident investigation, then a fraud queue, a reconciliation split view and an executive summary" />
   <br/><sub>Real recording, no editing: overview → live incident → root cause → fraud queue → reconciliation → executive summary → back.</sub>
 </p>
+
+<p align="center">
+  <b>🌐 Live:</b> <a href="https://morphops.vercel.app/">morphops.vercel.app</a> ·
+  <a href="https://morphops.vercel.app/console">/console</a> ·
+  <a href="https://morphops.vercel.app/benchmark">/benchmark</a> ·
+  <b>🎬</b> <a href="docs/video/morphops-demo.mp4">94-second demo video</a>
+</p>
+
+---
+
+## 📝 Description
+
+**MorphOps** is an intent-adaptive operations console for an Indian digital-payments company (UPI, cards, netbanking, wallets), built for **SNH-WD-02 “WebMorph: Interfaces That Reconfigure Around User Intent”**.
+
+Instead of one static dashboard for every job, MorphOps works out what the user is trying to do. They can type it (“investigate HDFC UPI failures since 2pm”), let a live failure spike signal it, or MorphOps can notice the panels they keep drilling into. It then rebuilds the whole interface for that task:
+
+- **Overview** → a dense 20-panel dashboard with a sidebar
+- **Investigate failures** → a 4-step workflow: *Failed transactions → Root cause → Related events → Resolution*, with the root cause **computed from the data**
+- **Fraud review** → a keyboard-first queue, one case at a time (A / R / E)
+- **Settlement reconciliation** → split panes, mismatches first, bulk actions
+- **Executive summary** → four big numbers and a narrative where every figure is computed
+- **Accessibility** (“I have low vision”) and **phones** → simpler, larger, linear layouts that compose with any task
+
+Under the hood, a domain-agnostic **Morph Engine** (pure TypeScript) turns *signals → intent → task plan → scored widgets* into a **Zod-validated Layout Spec**, and React renders only that spec, with FLIP animation so panels visibly travel, resize and re-rank. Feedback (👍/👎, pin, hide, reorder, clarification picks) updates a transparent preference model that changes future layouts. **Why this layout?**, **Timeline** and **Spec JSON** views make every decision inspectable and undoable.
+
+It runs fully offline with **no API key**, on **synthetic, seeded data**, and the same engine powers a second, unrelated domain (a support desk) to prove it generalises.
 
 ---
 
@@ -46,7 +72,7 @@ The console is the showcase. The product is the **Morph Engine**: a framework-ag
 
 | Do this | You'll see |
 |---|---|
-| Open the **[live demo](https://satendersanwal.github.io/Morphops/)** → **Play 90-second demo** | All six WD-02 capabilities, driving the real app (no video, no fake data) |
+| Open the **[live demo](https://morphops.vercel.app/)** → **Play 90-second demo** | All six WD-02 capabilities, driving the real app (no video, no fake data) |
 | Console → <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> → `investigate HDFC UPI failures since 2pm` | Live intent, confidence and entity chips, then a 4-step investigation pre-filtered to your words |
 | Same box → `investigate failures between 10am and 11am` | A **different** root cause (SBI) from the same code, which proves it isn't hard-coded |
 | `I have low vision` | Accessibility composes with your current task: bigger, simpler, linear, announced |
@@ -180,13 +206,15 @@ npm run build
 npm run start            # → http://localhost:3000
 ```
 
+Deployed build: **https://morphops.vercel.app** (Vercel, zero config beyond `vercel.json`).
+
 No environment variables required. Also: `npm run dev` (watch mode) · `npm test` (45 unit tests) · `npm run e2e` (Playwright happy path; `npx playwright install chromium` once) · `npm run typecheck` · `npm run lint` · `npm run build:static` (any static host, e.g. GitHub Pages).
 
 Handy URLs: `/console?at=14:10&speed=60` (watch the spike arrive within ~20 s) · `/console?at=16:30` · `/benchmark`.
 
 **Deploy on Vercel:** import the repo; `vercel.json` sets build, output and SPA rewrites (framework preset: *Other*). Add `ANTHROPIC_API_KEY` only if you want the optional LLM resolver.
 
-**GitHub Pages:** `npm run build:static`, then publish `dist/` (it uses `#console` routes and relative assets).
+**Any static host / GitHub Pages:** `npm run build:static`, then publish `dist/` (it uses `#console` routes and relative assets).
 
 ---
 
